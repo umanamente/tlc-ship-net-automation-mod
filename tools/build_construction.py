@@ -6,9 +6,10 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
-from construction_packages import (ADVANCED, BASIC, VARIANTS, BOX, CABINET_HEALTH, FACTORY, FACTORY_MEMBER, GENERATOR, ITEM, PERMIT, SOCKET, STOCK_FACTORY,
-                                   carrier_visuals, child_blueprint, commit_factory, engineering_skill, fixed_winch_mount, recipe_item, short)
-from build_catalog_icon import cook as cook_icon
+from construction_packages import (ADVANCED, BASIC, VARIANTS, BOX, CABINET_HEALTH, FACTORY, ITEM, PERMIT,
+                                   SOCKET, STOCK_FACTORY, WINCH_MOUNT_TAG, carrier_visuals, child_blueprint,
+                                   commit_factory, engineering_skill, fixed_winch_mount, recipe_item, short)
+from build_catalog_icon import DONOR as ICON_DONOR, cook as cook_icon
 from build_construction_mesh import cook as cook_mesh
 from build_control_screen import NAME as SCREEN_TEXTURE, cook as cook_screen
 from build_cargo_sweep import NAME as SWEEP_TEXTURE, cook as cook_sweep
@@ -57,7 +58,7 @@ def main():
     run(args.retoc, "to-legacy", "--include-container", "pakchunk0-Windows.utoc",
         "--include-container", "global.utoc", "--no-shaders", "--no-script-objects",
         "--version", "UE5_8", "-f", layout_source, "-f", item_source, "-f", skill_source, "-f", short(BOX),
-        "-f", "BasicShapes/Cube.uasset", "-f", "Icon_Heater_Small.uasset", "-f", MARKING_DONOR + ".uasset",
+        "-f", "BasicShapes/Cube.uasset", "-f", ICON_DONOR + ".uasset", "-f", MARKING_DONOR + ".uasset",
         "-f", "/gltf/Textures/T_White_srgb.uasset", "-f", "/gltf/Textures/T_White_Linear.uasset",
         "-f", short(STOCK_FACTORY) + ".uasset", "-f", short(PLAYER_BOX) + ".uasset",
         "-f", REFERENCE_MACHINE + ".uasset", "-f", short(BASE) + ".uasset",
@@ -65,8 +66,15 @@ def main():
     mappings = stage / "VoyageAndWinch.usmap"
     reflection = load(args.jmap)
     objects = reflection["objects"]
+    socket = objects[f"{SOCKET}.{short(SOCKET)}_C"]
+    tags = next((p for p in socket["properties"] if p["name"] == "MatchedSocketTags"), {})
+    base = objects["/Script/Voyage.VoyageCraftingLocationGenerator"]
+    factory = next((p for p in base["properties"] if p["name"] == "FabricatorFactory"), {})
+    if (tags.get("type"), tags.get("inner", {}).get("type"), factory.get("type"), factory.get("meta_class")) != (
+            "ArrayProperty", "NameProperty", "ClassProperty", "/Script/Voyage.VoyageFabricatorFactory"):
+        raise ValueError("Voyage winch placement generator schema changed")
     for package, parent in [(ADVANCED.carrier, BOX), (BASIC.carrier, MODULE_ACTOR),
-                            (GENERATOR, SOCKET), (FACTORY, STOCK_FACTORY)]:
+                            (FACTORY, STOCK_FACTORY)]:
         parent_path = parent if parent == MODULE_ACTOR else f"{parent}.{short(parent)}_C"
         class_path = f"{package}.{short(package)}_C"
         objects[class_path] = {**objects[parent_path], "outer": package, "super_struct": parent_path,
@@ -95,13 +103,6 @@ def main():
             saved_bool = next(p for p in objects[BASE + "." + short(BASE) + "_C"]["properties"] if p["name"] == "IsLocked")
             objects[class_path]["properties"].append({**saved_bool, "name": AUTOMATION, "offset": end})
             objects[class_path]["properties_size"] = end + saved_bool["size"]
-        if package == GENERATOR:
-            placement = objects["/Game/Blueprints/Fabrication/BP_FabricationPlacementComponent."
-                                "BP_FabricationPlacementComponent_C"]
-            class_type = next(p for p in placement["properties"] if p["name"] == "Fabricator Factory")
-            offset = (objects[parent_path]["properties_size"] + 7) & ~7
-            objects[class_path]["properties"] = [{**class_type, "name": FACTORY_MEMBER, "offset": offset}]
-            objects[class_path]["properties_size"] = offset + class_type["size"]
         if package == FACTORY:
             bool_type = next(p for p in objects[STOCK_FACTORY + "." + short(STOCK_FACTORY)
                                                 + "_C"]["properties"] if p["type"] == "BoolProperty")
@@ -120,7 +121,7 @@ def main():
         run(args.uassetgui, "--portable", "tojson", source, output, "5.8", mappings)
         templates[name] = load(output)
     art = stage / "legacy/Voyage/Content/Mods/ShipNetAutomation"
-    for name, cooks in (("Cube", (cook_mesh,)), ("Icon_Heater_Small", (cook_icon, cook_screen, cook_sweep, cook_markings)),
+    for name, cooks in (("Cube", (cook_mesh,)), (ICON_DONOR, (cook_icon, cook_screen, cook_sweep, cook_markings)),
                         (MARKING_DONOR, (cook_marking_material, cook_palette_material)),
                         *((donor, (cook_palette,)) for donor in PALETTE_DONORS)):
         source, = ref.rglob(name + ".uasset")
@@ -129,10 +130,9 @@ def main():
         for cook in cooks:
             cook(layout, art, args.uassetgui, mappings)
     cook_mesh(stage / "Cube.json", art, args.uassetgui, mappings, basic=True)
-    cook_icon(stage / "Icon_Heater_Small.json", art, args.uassetgui, mappings, basic=True)
+    cook_icon(stage / (ICON_DONOR + ".json"), art, args.uassetgui, mappings, basic=True)
     ancestors = [templates[name] for name in (short(BOX), short(PLAYER_BOX), BOX_WEIGHT_BASE, short(BASE))]
-    packages = {GENERATOR: child_blueprint(templates[layout_source], GENERATOR, SOCKET),
-                FACTORY: commit_factory(templates[layout_source], templates[short(STOCK_FACTORY)])}
+    packages = {FACTORY: commit_factory(templates[layout_source], templates[short(STOCK_FACTORY)])}
     devices = {}
     for variant in VARIANTS:
         if variant.basic:
@@ -181,8 +181,15 @@ def main():
             if not 1 <= generator_index <= len(reopened["Exports"]):
                 raise ValueError("Missing winch mount generator in the recipe")
             generator = reopened["Exports"][generator_index - 1]
-            if generator["ObjectName"] != "MountLocationGenerator" or generator["OuterIndex"] != 1:
-                raise ValueError("The recipe must build through the winch mount generator")
+            imports = reopened["Imports"]
+            config = fields(generator["Data"])
+            factory = imports[-1 - config["FabricatorFactory"]["Value"]]
+            if (generator["ObjectName"] != "MountLocationGenerator" or generator["OuterIndex"] != 1
+                    or imports[-1 - generator["ClassIndex"]]["ObjectName"] != short(SOCKET) + "_C"
+                    or factory["ObjectName"] != short(FACTORY) + "_C"
+                    or [entry["Value"] for entry in config["MatchedSocketTags"]["Value"]]
+                    != [WINCH_MOUNT_TAG]):
+                raise ValueError("The recipe must use the stock socket generator with the guarded winch factory")
             durability = {p["Name"]: p["Value"] for p in item["DestructibleObjectProperties"]}
             if (durability["Health"] != CABINET_HEALTH or item["bIsDestructible"] is not False
                     or item["bIsDismantlable"] is not True):
@@ -208,11 +215,6 @@ def main():
                     decoded = methods[e["ObjectName"]]
                     if decoded["ScriptBytecode"] != e["ScriptBytecode"] or decoded["ScriptBytecodeSize"] != e["ScriptBytecodeSize"]:
                         raise ValueError(f"Cabinet interaction method changed during serialization: {e['ObjectName']}")
-        if package == GENERATOR:
-            member, = reopened["Exports"][0]["LoadedProperties"]
-            if (member["Name"] != FACTORY_MEMBER or member["SerializedType"] != "ClassProperty"
-                    or reopened["Imports"][-1 - member["MetaClass"]]["ObjectName"] != "VoyageFabricatorFactory"):
-                raise ValueError("Generator class lost its hard factory reference")
         if package == FACTORY:
             for index, length in ((2, 5), (3, 4)):
                 method = reopened["Exports"][index]

@@ -1,4 +1,4 @@
-"""Keep in-game label UVs aligned with the cooked mesh and its painted atlas."""
+"""Keep in-game label UVs aligned with their painted atlas."""
 from pathlib import Path
 import struct
 import sys
@@ -44,7 +44,7 @@ class PrintedLabelTest(unittest.TestCase):
             function component:SetMeshSectionVisible(slot, flag) assert(slot == 8) self.visible = flag end
         """)
 
-    def test_quads_map_to_same_texels_in_both_runtime_lods_and_native_mesh(self):
+    def test_quads_map_to_same_texels_in_both_runtime_lods(self):
         bind = self.lua.eval("function(points,basic) return labels.apply(component,8,points,{},{},basic) end")
         for file in (SCRIPTS / "shipnet").glob("*controller*.snm"):
             with self.subTest(file=file.name):
@@ -65,6 +65,17 @@ class PrintedLabelTest(unittest.TestCase):
             loaded=nil
             local ok = labels.apply(component,8,{{X=76.61,Y=113.5,Z=-26.94}},{},{},true)
             assert(not ok and component.visible == false)
+        """)
+
+    def test_missing_texture_hides_printed_geometry_even_with_a_valid_material(self):
+        self.lua.execute("""
+            function StaticFindObject(path)
+                if path:find("/T_WinchMarkings.",1,true) then return nil end
+                return loaded
+            end
+            LoadAsset=StaticFindObject
+            local ok, reason = labels.apply(component,8,{{X=76.61,Y=113.5,Z=-26.94}},{},{},true)
+            assert(not ok and reason:find("texture unavailable") and component.visible == false)
         """)
 
     def test_signed_artwork_has_gutters_and_alpha_coverage_in_mips(self):

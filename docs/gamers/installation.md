@@ -1,5 +1,7 @@
 # Installation
 
+Ship Net Automation **0.2.2-beta.1** targets game version **0.11.0.655503**, Steam BuildID **26971318**. Use the release for your installed game branch.
+
 Install [UE4SS for The Last Caretaker](https://www.nexusmods.com/thelastcaretaker/mods/4?tab=files) for your game version. For Update 6, use **UE4SS TLC UE5 8** (v1.3). Close the game before installing or updating the mod.
 
 ## Vortex

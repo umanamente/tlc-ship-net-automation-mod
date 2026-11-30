@@ -1,8 +1,8 @@
-"""Author the Cooked UE 5.8 item, persistent carrier, and per-item location generator.
+"""Author the cooked UE 5.8 recipes, fabrication gate and persistent carriers.
 
 The two stock inputs supply the matching serializer/header layout. No executable
 graphs, graphics, or authored defaults from those packages are copied to the item.
-The two Blueprints inherit gameplay from external class imports in the game.
+The Blueprint classes inherit stock gameplay from the game.
 """
 from copy import deepcopy
 from dataclasses import dataclass
@@ -12,9 +12,7 @@ MOD = "/Game/Mods/ShipNetAutomation/"
 ITEM = "/Game/Data/Assets/Modules/DA_Item_Module_WinchAutomator"
 SKILL = "/Game/Data/Assets/Skill/Modules/DA_Skill_Engineering_Winch_Automator"
 CARRIER = MOD + "BP_Module_WinchAutomator"
-GENERATOR = MOD + "BP_WinchMountGenerator"
 FACTORY = MOD + "BP_WinchBuildFactory"
-FACTORY_MEMBER = "BuildFactoryClass"
 VALIDATE = "ValidateWinchBuild"
 PERMIT = "bCommitAllowed"
 MESH = MOD + "SM_WinchAutomator"
@@ -22,6 +20,7 @@ ICON = MOD + "T_WinchAutomator"
 BOX = "/Game/Blueprints/Interactives/Containers/BP_Inventory_PlayerBox_Small"
 MODULE_ACTOR = "/Script/Voyage.VoyageModuleActor"
 SOCKET = "/Game/Blueprints/Fabrication/BP_CraftingLocationGenerator_SocketMatch"
+WINCH_MOUNT_TAG = "ShipNetAutomation.WinchMount"
 STOCK_FACTORY = "/Game/Blueprints/Fabrication/BP_Physical_Fabricator_Factory"
 PARTS = {"AlloyFrame": 4, "ConduitWiring": 3, "MagneticCoil": 2,
          "LogicChip": 2, "DisplayScreen": 1, "ConnectorPorts": 1}
@@ -129,26 +128,7 @@ def child_blueprint(template, package, parent, variant=ADVANCED):
         item = ref(variant.item, short(variant.item), "/Script/Voyage", "VoyageItem")
         cdo["CreateBeforeSerializationDependencies"] = [item]
         cdo["Data"] = [prop("Object", "ContainerItem", item), prop("Bool", "InteractEnabled", False)]
-    elif package == GENERATOR:
-        tags = [prop("Name", "0", "ShipNetAutomation.WinchMount")]
-        factory_class = ref(FACTORY, short(FACTORY) + "_C", "/Script/Engine", "BlueprintGeneratedClass")
-        meta = ref("/Script/Voyage", "VoyageFabricatorFactory", "/Script/CoreUObject", "Class")
-        class_type = ref("/Script/CoreUObject", "Class", "/Script/CoreUObject", "Class")
-        cls["LoadedProperties"] = [{
-            "$type": "UAssetAPI.FieldTypes.FClassProperty, UAssetAPI",
-            "MetaClass": meta, "PropertyClass": class_type, "ArrayDim": "TArray", "ElementSize": 8,
-            "PropertyFlags": "CPF_Edit, CPF_BlueprintVisible, CPF_DisableEditOnInstance, CPF_UObjectWrapper",
-            "RepIndex": 0, "RepNotifyFunc": "None", "BlueprintReplicationCondition": "COND_None",
-            "RawValue": None, "SerializedType": "ClassProperty", "Name": FACTORY_MEMBER,
-            "Flags": "RF_NoFlags", "MetaDataMap": None,
-        }]
-        cls["CreateBeforeSerializationDependencies"].extend([meta, class_type])
-        cdo["CreateBeforeSerializationDependencies"].append(factory_class)
-        cdo["Data"] = [prop("Object", FACTORY_MEMBER, factory_class),
-                       prop("Array", "MatchedSocketTags", tags, ArrayType="NameProperty")]
-        cls["ClassFlags"] = "CLASS_EditInlineNew, CLASS_CompiledFromBlueprint, CLASS_DefaultToInstanced"
-    return finish(asset, package, [parent, "BlueprintType", "Engine", "None",
-                                   "ShipNetAutomation.WinchMount", package, FACTORY_MEMBER, "ClassProperty"])
+    return finish(asset, package, [parent, "BlueprintType", "Engine", "None", package])
 
 
 def commit_factory(template, stock):
@@ -177,15 +157,30 @@ def commit_factory(template, stock):
     method_class = ref(core, "Function", core, "Class")
     default_method = ref(core, "Default__Function", core, "Function")
     signature = [p for p in method["LoadedProperties"] if "CPF_Parm" in p["PropertyFlags"].split(", ")]
-    if [p["Name"] for p in signature] != ["Owner", "Item", "Transform", "AttachTo", "ReturnValue"]:
-        raise ValueError("Voyage Fabricate signature changed")
+    expected = (
+        ("Owner", "ObjectProperty", "/Script/Engine", "Actor", set()),
+        ("Item", "ObjectProperty", "/Script/Voyage", "VoyageItem", set()),
+        ("Transform", "StructProperty", "/Script/CoreUObject", "Transform",
+         {"CPF_OutParm", "CPF_ConstParm", "CPF_ReferenceParm"}),
+        ("AttachTo", "ObjectProperty", "/Script/Engine", "PrimitiveComponent", set()),
+        ("ReturnValue", "ObjectProperty", "/Script/Voyage", "VoyageFabricator", {"CPF_OutParm", "CPF_ReturnParm"}),
+    )
+    direction = {"CPF_OutParm", "CPF_ReturnParm", "CPF_ConstParm", "CPF_ReferenceParm"}
     types = []
-    for field in signature:
-        key = "Struct" if field["SerializedType"] == "StructProperty" else "PropertyClass"
+    if len(signature) != len(expected):
+        raise ValueError("Voyage Fabricate parameter count changed")
+    for field, (name, kind, namespace, object_name, flags) in zip(signature, expected):
+        if (field["Name"], field["SerializedType"]) != (name, kind):
+            raise ValueError(f"Voyage Fabricate signature changed at {name}")
+        key = "Struct" if kind == "StructProperty" else "PropertyClass"
         source = stock["Imports"][-1 - field[key]]
         package = stock["Imports"][-1 - source["OuterIndex"]]["ObjectName"]
+        field_flags = direction.intersection(field["PropertyFlags"].split(", "))
+        if (package, source["ObjectName"], field_flags) != (namespace, object_name, flags):
+            raise ValueError(f"Voyage Fabricate signature changed at {name}")
         field[key] = ref(package, source["ObjectName"], source["ClassPackage"], source["ClassName"])
         types.append(field[key])
+
     def op(name, **kwargs):
         return {"$type": f"UAssetAPI.Kismet.Bytecode.Expressions.EX_{name}, UAssetAPI", **kwargs}
 
@@ -355,9 +350,9 @@ def recipe_item(template, device=ADVANCED):
     ref = imports_for(asset)
     item_cls = ref("/Script/Voyage", "VoyageItem", "/Script/CoreUObject", "Class")
     item_cdo = ref("/Script/Voyage", "Default__VoyageItem", "/Script/Voyage", "VoyageItem")
-    generator_name = short(GENERATOR) + "_C"
-    gen_cls = ref(GENERATOR, generator_name, "/Script/Engine", "BlueprintGeneratedClass")
-    gen_cdo = ref(GENERATOR, "Default__" + generator_name, GENERATOR, generator_name)
+    generator_name = short(SOCKET) + "_C"
+    gen_cls = ref(SOCKET, generator_name, "/Script/Engine", "BlueprintGeneratedClass")
+    gen_cdo = ref(SOCKET, "Default__" + generator_name, SOCKET, generator_name)
     factory = ref(FACTORY, short(FACTORY) + "_C", "/Script/Engine", "BlueprintGeneratedClass")
     category = "/Game/Data/Assets/ItemCategories/DA_ItemCategory_Module"
     cat = ref(category, short(category), "/Script/Voyage", "VoyageItemCategoryAsset")
@@ -393,14 +388,20 @@ def recipe_item(template, device=ADVANCED):
                     prop("Map", "Components", ingredients, KeysToRemove=[]),
                     fields["DismantleDuration"], fields["DismantleElectricityCost"],
                     variant, prop("SoftObject", "DroppedActor", soft_path(device.carrier, short(device.carrier) + "_C")),
-                    prop("Map", "properties", [], KeysToRemove=[]), title, description]
+                    title, description]
     item.update(ObjectName=short(device.item), ClassIndex=item_cls, TemplateIndex=item_cdo,
                 CreateBeforeSerializationDependencies=[cat, icon, *parts, 2],
                 SerializationBeforeCreateDependencies=[item_cls, item_cdo])
+    # Only the Lua result can place a winch: stock ships have no socket with
+    # this tag. The factory also fails closed at confirmation without Lua.
     generator.update(ObjectName="MountLocationGenerator", ClassIndex=gen_cls, TemplateIndex=gen_cdo,
-                     OuterIndex=1, Data=[prop("Object", FACTORY_MEMBER, factory)],
+                     OuterIndex=1, Data=[prop("Object", "FabricatorFactory", factory),
+                                         prop("Array", "MatchedSocketTags",
+                                              [prop("Name", "0", WINCH_MOUNT_TAG)],
+                                              ArrayType="NameProperty")],
                      ObjectFlags="RF_Transactional", bIsAsset=False,
                      CreateBeforeSerializationDependencies=[factory], SerializationBeforeCreateDependencies=[gen_cls, gen_cdo],
                      CreateBeforeCreateDependencies=[1], Extras="")
     return finish(asset, device.item, ["None", "Module", "Uncommon", device.carrier,
-                                     short(device.carrier) + "_C", device.mesh, short(device.mesh), device.item])
+                                     short(device.carrier) + "_C", device.mesh, short(device.mesh), device.item,
+                                     WINCH_MOUNT_TAG])

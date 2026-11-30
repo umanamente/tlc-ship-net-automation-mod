@@ -10,9 +10,10 @@ local valid = observer.valid
 local Placement = {}
 Placement.__index = Placement
 
-local GEN = "/Game/Mods/ShipNetAutomation/BP_WinchMountGenerator.BP_WinchMountGenerator_C"
 local NET = "/Game/Blueprints/Modules/Utility/Boat/BP_Module_Fishing.BP_Module_Fishing_C"
 local SOCKET = "/Game/Blueprints/Fabrication/BP_CraftingLocationGenerator_SocketMatch.BP_CraftingLocationGenerator_SocketMatch_C"
+local DEFAULT = "/Game/Blueprints/Fabrication/BP_CraftingLocationGenerator_Default.BP_CraftingLocationGenerator_Default_C"
+local SET_ITEM = "/Script/Voyage.VoyageLocationFabricatorPlacementComponent:SetCurrentItem"
 local SITE = "/Game/Blueprints/Fabrication/BP_Location_Fabricator.BP_Location_Fabricator_C"
 local BUILDER = "/Game/Blueprints/Fabrication/BP_FabricationPlacementComponent.BP_FabricationPlacementComponent_C"
 local FACTORY = "/Game/Mods/ShipNetAutomation/BP_WinchBuildFactory.BP_WinchBuildFactory_C"
@@ -23,6 +24,12 @@ local ZERO = {R=0,G=0,B=0,A=0}
 
 local function same(a,b)
     return valid(a) and valid(b) and a:GetAddress()==b:GetAddress()
+end
+
+local function winch_item(gen)
+    if not valid(gen) or not gen:IsA(SOCKET) then return end
+    local item=gen:GetOuter()
+    if variants.forItem(item) and same(item.CraftingLocationGenerator,gen) then return item end
 end
 
 local function stock_pose(gen, maths)
@@ -129,7 +136,7 @@ function Placement:location(gen,pc,diagnose,locked)
     local maths=StaticFindObject(MATH)
     local pose=stock_pose(gen,maths)
     local builder=gen.PlacementComponent
-    local kind=valid(builder) and variants.forItem(builder.CurrentItem)
+    local kind=valid(builder) and same(builder.CurrentItem,winch_item(gen)) and variants.forItem(builder.CurrentItem)
     if not valid(pc) or not pc:IsLocalController() or not kind then
         return rejected("Select the Winch Automator at its winch.",pose)
     end
@@ -194,57 +201,33 @@ local function path(obj)
     return obj:GetFullName():match("^[^ ]+ (/.+)$")
 end
 
-function Placement:restoreFactory()
-    local entry=self.factory
-    self.factory,self.preview=nil,nil
-    if not entry then return end
-    local builder=StaticFindObject(entry.builder)
-    if valid(builder) and builder:GetAddress()==entry.address and same(builder["Fabricator Factory"],StaticFindObject(FACTORY)) then
-        builder["Fabricator Factory"]=StaticFindObject(entry.original)
-    end
-end
-
-function Placement:installFactory(builder,gen)
-    -- The item's cooked generator owns a hard class reference through world travel.
-    -- This callback runs inside the VM and must not synchronously load packages.
-    local cls=valid(gen) and gen.BuildFactoryClass
-    if not valid(cls) or not valid(builder) then return false end
-    if self.factory and self.factory.address==builder:GetAddress() and same(builder["Fabricator Factory"],cls) then return true end
-    self:restoreFactory()
-    local original=builder["Fabricator Factory"]
-    if not valid(original) or same(original,cls) then return false end
-    self.factory={builder=path(builder),address=builder:GetAddress(),original=path(original)}
-    builder["Fabricator Factory"]=cls
-    return same(builder["Fabricator Factory"],cls)
-end
-
--- The Blueprint calls the stock factory itself after this check succeeds.
--- Keep its returned construction site inside the game's Blueprint VM.
+-- The beta dispatches the per-recipe factory through the stock generator.
+-- Revalidate before the stock factory creates a site or uses materials.
 function Placement:canCommit(owner,item,requested,parent)
-    local entry=self.factory
-    if not entry then return false,"no winch construction factory installed on the builder" end
-    local builder=StaticFindObject(entry.builder)
-    if not valid(builder) then return false,"placement component no longer exists: "..entry.builder end
-    if builder:GetAddress()~=entry.address then return false,"placement component replaced: "..entry.builder end
+    if not variants.forItem(item) then return false,"expected a winch recipe" end
+    local pc=FindFirstOf("VoyagePlayerController")
+    if not valid(pc) or not pc:IsLocalController() or not valid(pc.Pawn) then
+        return false,"local builder unavailable"
+    end
+    local builder=pc.Pawn.LocationFabricatorPlacementComponent
+    if not valid(builder) or not same(builder:GetOwner(),pc.Pawn) then
+        return false,"placement component owner differs from local pawn"
+    end
     if not same(builder.CurrentItem,item) then
         return false,"recipe mismatch: selected="..buildTrace.name(builder.CurrentItem).." requested="..buildTrace.name(item)
     end
-    local pc=FindFirstOf("VoyagePlayerController")
-    if not valid(pc) then return false,"player controller unavailable" end
-    if not pc:IsLocalController() then return false,"controller is not local" end
-    if not same(builder:GetOwner(),pc.Pawn) then return false,"placement component owner differs from local pawn" end
     if not (same(owner,pc.Pawn) or same(owner,builder.SourceActor)) then
         return false,"unexpected build owner="..buildTrace.name(owner).." pawn="..buildTrace.name(pc.Pawn).." source="..buildTrace.name(builder.SourceActor)
     end
-    if not variants.forItem(item) then return true end
     local gen=builder.GeneratorCurrent
-    if not valid(gen) or not gen:IsA(GEN) then return false,"winch location generator unavailable: "..buildTrace.name(gen) end
+    if not same(winch_item(gen),item) then return false,"winch location generator unavailable: "..buildTrace.name(gen) end
     -- Confirmation freezes the stock trace in world space while the green ghost
     -- follows the ship. Recheck the selected winch and mount in their current frame.
     local locked
     if builder.WaitingForConfirmation then
         locked=self.preview
-        if not builder.CanPlace or not locked or locked.item~=item:GetAddress() or locked.gen~=gen:GetAddress() then
+        if not builder.CanPlace or not locked or locked.builder~=builder:GetAddress()
+            or locked.item~=item:GetAddress() or locked.gen~=gen:GetAddress() then
             return false,"no matching green preview for the selected recipe"
         end
     end
@@ -264,7 +247,7 @@ function Placement:canCommit(owner,item,requested,parent)
 end
 
 function Placement:reset()
-    self:restoreFactory()
+    self.preview=nil
     self.trace:reset()
     self.ship,self.net,self.lastError=nil,nil,nil
     self.nextCheck=0
@@ -279,7 +262,9 @@ function Placement:tick()
     local pc=FindFirstOf("VoyagePlayerController")
     if not valid(pc) or not valid(pc.Pawn) or not valid(item) then return end
     local ok,err=pcall(function()
-        assert(valid(item.CraftingLocationGenerator.BuildFactoryClass),"Winch construction factory unavailable")
+        local gen=item.CraftingLocationGenerator
+        assert(same(winch_item(gen),item)
+            and same(gen.FabricatorFactory,StaticFindObject(FACTORY)),"Winch recipe generator or factory unavailable")
         self.hooks={}
         local function hook(name,callback,post)
             assert(valid(StaticFindObject(name)),"Function unavailable: "..name)
@@ -297,33 +282,22 @@ function Placement:tick()
             if not success then reason=tostring(allowed) end
             self.trace:validation(requestedItem,permit,reason)
         end)
-        hook(BUILDER..":SetCurrentItem",function(context,item)
+        hook(SET_ITEM,function(context)
             local builder=context:get()
-            if self.factory and self.factory.address==builder:GetAddress() then self.preview=nil end
-            if variants.forItem(item:get()) then
-                self:installFactory(builder,item:get().CraftingLocationGenerator)
-            elseif self.factory and self.factory.address==builder:GetAddress() then
-                self:restoreFactory()
-            end
+            if self.preview and self.preview.builder==builder:GetAddress() then self.preview=nil end
         end)
         hook(SOCKET..":GenerateLocation",function(context,instigator)
             local gen=context:get()
-            if valid(gen) and gen:IsA(GEN) then
-                local result,_,net=evaluate(self,gen,instigator:get())
-                local builder=gen.PlacementComponent
-                if not self:installFactory(builder,gen) then
-                    self.preview=nil
-                    return rejected("Winch construction factory unavailable.",result.Location)
-                end
-                if result.bSuccess then
-                    local saved=self.preview
-                    local itemID,genID=builder.CurrentItem:GetAddress(),gen:GetAddress()
-                    if not saved or saved.net~=self.net or saved.ship~=self.ship or saved.item~=itemID or saved.gen~=genID then
-                        self.preview={net=self.net,path=path(net),ship=self.ship,item=itemID,gen=genID}
-                    end
-                else self.preview=nil end
-                return result
+            local item=winch_item(gen)
+            if not item then return end
+            local result,_,net=evaluate(self,gen,instigator:get())
+            if result.bSuccess then
+                self.preview={net=self.net,path=path(net),ship=self.ship,
+                    item=item:GetAddress(),gen=gen:GetAddress(),builder=gen.PlacementComponent:GetAddress()}
+            else
+                self.preview=nil
             end
+            return result
         end)
         -- The stock site calls this for the newly fabricated actor. Starting
         -- here preserves the saved switch when Voyage restores an existing actor.
@@ -336,9 +310,9 @@ function Placement:tick()
                 if self.onCompleted then self.onCompleted() end
             end
         end)
-        self.trace:register(hook,BUILDER,GEN,SOCKET,function(builder,pc)
+        self.trace:register(hook,BUILDER,DEFAULT,winch_item,function(builder,pc)
             local gen=builder.GeneratorCurrent
-            if valid(gen) and gen:IsA(GEN) then
+            if same(winch_item(gen),builder.CurrentItem) then
                 local _,detail=evaluate(self,gen,pc,true)
                 return detail
             end

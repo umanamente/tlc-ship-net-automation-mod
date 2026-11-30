@@ -14,6 +14,10 @@ The two masters in **3d_models/** contain the near geometry, pivots and source l
 
 The builder extracts selected templates locally, then verifies the allowlist of output packages. Keep extracted game files and the full game type dump out of the repository. The output includes derived Unreal resources, including construction assets built from game templates. Review those resources and the media before their first public distribution.
 
+The beta recipes each own an instance of Voyage's stock socket generator. The recipe sets the mount tag and the native **FabricatorFactory** property. The per-recipe factory checks the current winch, research, clearance and attachment before delegating construction and material handling to Voyage. The builder verifies the stock factory signature and the serialized generator fields during each cook.
+
+The construction meshes carry the placement shape and collision boxes. The installed controllers use the authored **.snm** geometry and load the markings atlas when the model needs it.
+
 ## Manifest and game identity
 
 `native/build-manifest.json` stores individual SHA-256 fingerprints for inputs and outputs of both stages. It also records the project version and Steam BuildID used for the cook, hashes of the relevant game indexes and JMAP, Blender version, Python/Pillow/cityhash versions and hashes of the tool executables.

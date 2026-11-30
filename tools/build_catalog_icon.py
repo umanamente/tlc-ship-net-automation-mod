@@ -1,7 +1,6 @@
 """Cook the cabinet's catalogue icon and other inline BC3 textures for Voyage.
 
-Supply the UAssetGUI JSON of /Game/AssetSets/Modules/Heater/Icons/Icon_Heater_Small
-from build 25982825. Only the Texture2D serialization layout is retained.
+The stock heater icon supplies the inline Texture2D serialization layout.
 """
 
 import argparse
@@ -18,6 +17,7 @@ from PIL import Image
 from cook_visual_asset import write_visual_asset
 
 
+DONOR = "T_Icon_Module_Heater_Small"
 NAME = "T_WinchAutomator"
 SOURCE = Path(__file__).resolve().parents[1] / "artwork/catalog/winch-automator.png"
 
@@ -25,8 +25,8 @@ SOURCE = Path(__file__).resolve().parents[1] / "artwork/catalog/winch-automator.
 def cook_texture(template, output, uassetgui, usmap, name, image, imported_size, *, mipmaps=()):
     document = json.loads(template.read_text(encoding="utf-8-sig"))
     texture, = document["Exports"]
-    if texture["ObjectName"] != "Icon_Heater_Small":
-        raise ValueError("Expected the stock 25982825 small heater UI texture layout")
+    if texture["ObjectName"] != DONOR:
+        raise ValueError(f"Expected the stock {DONOR} texture layout")
     resource, = document["DataResources"]
     extras = bytearray(base64.b64decode(texture["Extras"]))
     prefix, pixels, suffix = 80, 65536, 24

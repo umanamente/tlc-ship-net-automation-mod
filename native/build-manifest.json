@@ -1,9 +1,9 @@
 {
   "built_against": {
-    "game_version": "0.10.0.653173",
-    "project_version": "0.10.0",
+    "game_version": "0.11.0.655503",
+    "project_version": "0.11.0",
     "steam_app_id": 1783560,
-    "steam_build_id": "25982825"
+    "steam_build_id": "26971318"
   },
   "export": {
     "inputs": {
@@ -35,22 +35,22 @@
       "src/ShipNetAutomation/Scripts/shipnet/rail_controller.snm": "e792b809e920fc73d39e9e73912d419b944ef95bc41191ad9daa35d8b0f23f95",
       "src/ShipNetAutomation/Scripts/shipnet/rail_controller_lod1.snm": "52a1da8df6a7486f058fb84027bb161dcfbe32a780a920479d2739216ecf46c9",
       "tools/build_cargo_sweep.py": "659588fc19ae5b4632ca63aaff814ca1fafe8e82cac6e7ce17b8747b40c4f932",
-      "tools/build_catalog_icon.py": "a8041e3c276e939324e4d9d1dd631a976d87646c1992f0164d2843d13152b9e3",
-      "tools/build_construction.py": "bcd393a69355d7a028dad932f3fbc8c0eea7d2a140e594b633559452cd9bb46a",
-      "tools/build_construction_mesh.py": "bd8a683baded38d30a2c099e14c483d8e084b4c920738db25ea7447c97388c71",
+      "tools/build_catalog_icon.py": "aba07eb65fa055c255d59cfc94fbf3dffd1c56a4cad6b0b642fbe2b75fa52db7",
+      "tools/build_construction.py": "a697640ae4ff02cb2f2b58a6b7bf886a1c3a7d3c709fec5b078606aeead713fa",
+      "tools/build_construction_mesh.py": "7d57ad2968a60ec73e710fbce1825fbce1232a7143679339d7a4d64e891a980d",
       "tools/build_control_screen.py": "1a2462f1dde7d9431654be2eafb5f1b03060b5e2de1ea4e9481c19a260e9d36b",
       "tools/build_markings.py": "58ad39fa74622a17ed8d2086cae810ee50035d29495e7e4665648369cc7085d2",
       "tools/construction_basic.py": "54dcf082c40278a994423fe40a4876d616358bea820d6c710caf8e385da2b1e8",
       "tools/construction_interaction.py": "2110ffad52660a6598bd590e1665fad98ded9cd4492d99e46fd0f0d80b8ae896",
-      "tools/construction_packages.py": "4b80edeeb55c6eccf5adfb2a8b3930e9d95d7e2de73d48fb3e049396dda683b0",
+      "tools/construction_packages.py": "128d2dc40a3f7e64b7dbfc418cccf77196d4fca6b42f6c8d267a7341804a8480",
       "tools/construction_power.py": "9da2d06826c8000502a5df2bf719efec80471a2f9b7559ee97fa3c506c6bece5",
       "tools/construction_registry.py": "0e45d19a71af43f5bf5b913caee7ae305c059950cdecbc307323317b181ac5e7",
       "tools/cook_visual_asset.py": "29a5f6df14595f4d212bec987fe804d044cdd49e46da8d06901a106a8243afb7"
     },
     "outputs": {
       "native/Voyage/Content/Paks/ShipNetWinch_v07_P.pak": "8577b23d6f19dfc1bb0cc55cc5d3f0f90eb8b25d30507c109312ee105f5b0b29",
-      "native/Voyage/Content/Paks/ShipNetWinch_v07_P.ucas": "317e7be28982ca74a9969cb271e7b1ec142c6830cd9b064821cb396afc546526",
-      "native/Voyage/Content/Paks/ShipNetWinch_v07_P.utoc": "0027b495448b5a337133c86f15ae87d6040a339e17d4f4ccaf46a725f8f28bf7"
+      "native/Voyage/Content/Paks/ShipNetWinch_v07_P.ucas": "bf1f4872716dd346b316975f3aa31ecd7ce948f144c431a64bbb6c8a3facabb3",
+      "native/Voyage/Content/Paks/ShipNetWinch_v07_P.utoc": "fc99c8148dc68d6d67ef647374fe0d15d4200bd5e8ac06a06f98954794ab9c60"
     }
   },
   "schema": 1,
@@ -69,9 +69,9 @@
   },
   "upstream": {
     "game_indexes": {
-      "global.utoc": "c86c547034643a274bad88ff7b3993f4f402ac6c83f62f4e32356f3d30d37761",
-      "pakchunk0-Windows.utoc": "c53be29a53fc3d65a01e95b8dbccdc4ce45037ce8546e9102fcb6cdecb7789ab"
+      "global.utoc": "66af813069cb424a461060420c09afa1dfea9dc7f04789f327a2932c4ace5036",
+      "pakchunk0-Windows.utoc": "df3e96387ef14eea53453050b0ce9757a9ad76be6cec28303981de4267bee8a7"
     },
-    "reflection_sha256": "f4ac32dc1238b5404625567463589ed577f9ef38ffc40e6522b4223b1f4ad3f1"
+    "reflection_sha256": "7077a9feb333f7e53770943329ff7ce2d2c148cc97ca157207d4f1bf4168eb7d"
   }
 }
