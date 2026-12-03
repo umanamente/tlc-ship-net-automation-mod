@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 (2026-12-03)
+
+### Features
+
+* make winch automator blueprints free to research ([92bdea6](https://github.com/umanamente/tlc-ship-net-automation-mod/commit/92bdea64208c7ea001ba2984a8e74836ec9f8283))
+
+<!-- game-builds:start -->
+
+> **Built on** `0.11.0.655503` (BuildID `26971318`)
+>
+> **Tested on** ✅ `0.11.0.655540` (BuildID `27024100`)
+
+<!-- game-builds:end -->
+
 ## 0.2.2 (2026-12-03)
 
 ### Bug Fixes
