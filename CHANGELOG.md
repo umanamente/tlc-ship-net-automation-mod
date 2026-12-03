@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.2 (2026-12-03)
+
+### Bug Fixes
+
+* support Update 7.0 Code Connection ([9bf3a42](https://github.com/umanamente/tlc-ship-net-automation-mod/commit/9bf3a42ced189352cc5a2b3a5b1e59b6833c9478))
+
+<!-- game-builds:start -->
+
+> **Built on** `0.11.0.655503` (BuildID `26971318`)
+>
+> **Tested on**
+>
+> - ✅ `0.11.0.655503` (BuildID `26971318`)
+> - ✅ `0.11.0.655540` (BuildID `27024100`)
+
+<!-- game-builds:end -->
+
 ## 0.2.1 (2026-11-26)
 
 ### Bug Fixes
