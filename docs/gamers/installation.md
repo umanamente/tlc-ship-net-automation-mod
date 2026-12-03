@@ -1,6 +1,6 @@
 # Installation
 
-For **Update 7.0: Code Connection** (game version **0.11.0.655540**, Steam BuildID **27024100**), install Ship Net Automation **0.2.2**. If you are still running Update 6, use [Ship Net Automation 0.2.1](https://github.com/umanamente/tlc-ship-net-automation-mod/releases/tag/v0.2.1).
+For **Update 7.0: Code Connection** (game version **0.11.0.655540**, Steam BuildID **27024100**), install [Ship Net Automation 0.3.0](https://github.com/umanamente/tlc-ship-net-automation-mod/releases/tag/v0.3.0). If you are still running Update 6, use [Ship Net Automation 0.2.1](https://github.com/umanamente/tlc-ship-net-automation-mod/releases/tag/v0.2.1).
 
 Install [UE4SS for The Last Caretaker](https://www.nexusmods.com/thelastcaretaker/mods/4?tab=files) for your game version. Update 7.0 was verified with **UE4SS 3.0.1 Beta** (Git SHA `527a483b`). Close the game before installing or updating the mod.
 

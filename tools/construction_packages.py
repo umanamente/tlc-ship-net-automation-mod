@@ -45,11 +45,11 @@ class WinchVariant:
 
 ADVANCED = WinchVariant(ITEM, SKILL, CARRIER, MESH, ICON, "Winch Automator Advanced",
                         "Mounts on the barge fishing winch. Controls the net and stores its catch.",
-                        10, 2, PARTS, 110.0, 30.0)
+                        10, 0, PARTS, 110.0, 30.0)
 BASIC = WinchVariant(ITEM + "Basic", SKILL + "Basic", CARRIER + "Basic", MESH + "Basic", ICON + "Basic",
                      "Winch Automator Basic",
                      "Raises a full fishing net and waits for you to empty the stock drawer. Draws 500 W.",
-                     6, 1, {"AlloyFrame": 2, "ConduitWiring": 2, "MagneticCoil": 1, "LogicChip": 1,
+                     6, 0, {"AlloyFrame": 2, "ConduitWiring": 2, "MagneticCoil": 1, "LogicChip": 1,
                             "DisplayScreen": 1, "ConnectorPorts": 1}, 24.0, 20.0, True)
 VARIANTS = (ADVANCED, BASIC)
 

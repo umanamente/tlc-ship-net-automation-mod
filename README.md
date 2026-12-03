@@ -11,7 +11,7 @@ Ship Net Automation adds two buildable winch controllers to *The Last Caretaker*
 | Winch Automator Basic | Winch Automator Advanced |
 | :---: | :---: |
 | <a href="artwork/models/basic-winch-automator-v01.png"><img src="artwork/models/basic-winch-automator-v01.png" height="150" alt="Standalone 3D render of the Basic controller"></a> | <a href="artwork/models/rail-controller-v05.png"><img src="artwork/models/rail-controller-v05.png" height="150" alt="Standalone 3D render of the Advanced controller"></a> |
-| **Engineering level 6 · 1 point**<br>Raises the net and flashes an amber lamp. Empty the stock drawer to resume fishing. | **Engineering level 10 · 2 points**<br>Moves catch into a 50 kg cabinet, then lowers the net when the drawer is empty. |
+| **Engineering level 6 · 0 skill points**<br>Raises the net and flashes an amber lamp. Empty the stock drawer to resume fishing. | **Engineering level 10 · 0 skill points**<br>Moves catch into a 50 kg cabinet, then lowers the net when the drawer is empty. |
 | <img src="artwork/branding/github/basic-installed.jpg" width="380" alt="Basic controller mounted across the front of the blue fishing winch"> | <img src="artwork/branding/github/advanced-installed.jpg" width="380" alt="Advanced cabinet mounted next to the blue fishing winch"> |
 
 Build the researched controller on the winch, connect **POWER IN**, then interact with the onboard display to switch automation on or off. The display shows catch weight, net capacity and electrical draw.

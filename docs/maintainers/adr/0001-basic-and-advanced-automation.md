@@ -12,7 +12,7 @@ Both variants operate the stock fishing winch and share the same live haul thres
 
 | | Basic | Advanced |
 | --- | --- | --- |
-| Engineering unlock | Character level 6, 1 skill point | Character level 10, 2 skill points |
+| Engineering unlock | Character level 6, 0 skill points | Character level 10, 0 skill points |
 | Alloy Frame / Conduit Wiring / Magnetic Coil / Logic Chip / Display Screen / Connector Ports | 2 / 2 / 1 / 1 / 1 / 1 | 4 / 3 / 2 / 2 / 1 / 1 |
 | Base fabrication time | 20 s | 30 s |
 | Catch storage | Stock winch drawer | Stock drawer feeds the built-in 50 kg cabinet |

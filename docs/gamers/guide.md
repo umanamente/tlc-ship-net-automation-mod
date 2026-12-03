@@ -2,7 +2,7 @@
 
 ## Research and build
 
-Research **Winch Automator Basic** at level 6 for 1 skill point or **Winch Automator Advanced** at level 10 for 2 points. Open the ordinary Build menu and aim the preview at the stock fishing winch. Basic mounts at the front and Advanced fits over the drawer. A green preview indicates a valid mount. Connect a live cable to **POWER IN** after fabrication.
+Research **Winch Automator Basic** at level 6 and **Winch Automator Advanced** at level 10. Both are free to research. Open the ordinary Build menu and aim the preview at the stock fishing winch. Basic mounts at the front and Advanced fits over the drawer. A green preview indicates a valid mount. Connect a live cable to **POWER IN** after fabrication.
 
 | Materials | Basic | Advanced |
 | --- | --- | --- |

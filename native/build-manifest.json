@@ -42,15 +42,15 @@
       "tools/build_markings.py": "58ad39fa74622a17ed8d2086cae810ee50035d29495e7e4665648369cc7085d2",
       "tools/construction_basic.py": "54dcf082c40278a994423fe40a4876d616358bea820d6c710caf8e385da2b1e8",
       "tools/construction_interaction.py": "2110ffad52660a6598bd590e1665fad98ded9cd4492d99e46fd0f0d80b8ae896",
-      "tools/construction_packages.py": "128d2dc40a3f7e64b7dbfc418cccf77196d4fca6b42f6c8d267a7341804a8480",
+      "tools/construction_packages.py": "db16b5216527cf87835e40c574eda7cf00f4094ca6aa5515f9d27c4f4c3a11fb",
       "tools/construction_power.py": "9da2d06826c8000502a5df2bf719efec80471a2f9b7559ee97fa3c506c6bece5",
       "tools/construction_registry.py": "0e45d19a71af43f5bf5b913caee7ae305c059950cdecbc307323317b181ac5e7",
       "tools/cook_visual_asset.py": "29a5f6df14595f4d212bec987fe804d044cdd49e46da8d06901a106a8243afb7"
     },
     "outputs": {
       "native/Voyage/Content/Paks/ShipNetWinch_v07_P.pak": "8577b23d6f19dfc1bb0cc55cc5d3f0f90eb8b25d30507c109312ee105f5b0b29",
-      "native/Voyage/Content/Paks/ShipNetWinch_v07_P.ucas": "bf1f4872716dd346b316975f3aa31ecd7ce948f144c431a64bbb6c8a3facabb3",
-      "native/Voyage/Content/Paks/ShipNetWinch_v07_P.utoc": "fc99c8148dc68d6d67ef647374fe0d15d4200bd5e8ac06a06f98954794ab9c60"
+      "native/Voyage/Content/Paks/ShipNetWinch_v07_P.ucas": "de751646efe5369da0a95bf668f838a8427cfd72ae2521602eb5c21c82525c99",
+      "native/Voyage/Content/Paks/ShipNetWinch_v07_P.utoc": "b63c831510854ad4e82b8e55b1b4d82fc779493455b2065f0ec0bbfead87d17b"
     }
   },
   "schema": 1,

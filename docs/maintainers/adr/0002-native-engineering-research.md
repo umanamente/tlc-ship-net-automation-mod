@@ -8,14 +8,14 @@ Development builds dev.7–11 placed one Advanced build recipe directly in the c
 
 ## Decision
 
-- Cook a registered Voyage Skill and Item for each variant. The native Engineering skill grants the item recipe through the game's ordinary research and Build menus. Basic requires level 6 and 1 skill point. Advanced requires level 10 and 2 points.
+- Cook a registered Voyage Skill and Item for each variant. The native Engineering skill grants the item recipe through the game's ordinary research and Build menus. Basic requires level 6 and Advanced requires level 10. Both cost 0 skill points.
 - Treat the local character's learned skill as the authority for construction. Check it during placement and again when confirming fabrication. A legacy Vault entry or stale selection cannot authorize another build.
 - Reconcile the Vault only when its owning player state, world, registered assets, and inventory are ready. Remove the old recipe entry when the skill is absent. Restore a missing recipe if the skill is already learned. Leave a matching skill and recipe pair untouched. Recheck the local player after asset resolution because loading an asset can dispatch callbacks or change the world.
 - Load and validate the registry through catalogue reconciliation. The placement callback queries the already-resolved skill without synchronously loading a package inside the Blueprint VM.
 
 ## Consequences
 
-The character pays the intended progression cost for future construction. Reconciliation repairs recipe knowledge without touching placed automators, their operating state, or their inventory. The cooked Skill and Item are required together for native progression.
+Players can research both blueprints while reserving their skill points for the base game's progression. Reconciliation repairs recipe knowledge without touching placed automators, their operating state, or their inventory. The cooked Skill and Item are required together for native progression.
 
 ## Verification
 
