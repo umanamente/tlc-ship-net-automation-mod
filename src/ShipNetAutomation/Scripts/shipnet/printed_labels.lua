@@ -1,5 +1,6 @@
 local Labels = {}
 local materialPath = "/Game/Mods/ShipNetAutomation/MI_WinchMarkings.MI_WinchMarkings"
+local atlasPath = "/Game/Mods/ShipNetAutomation/T_WinchMarkings.T_WinchMarkings"
 local source = debug.getinfo(1, "S").source:gsub("\\", "/")
 local directory = assert(source:match("^@(.*)/printed_labels%.lua$"))
 local layout, material
@@ -43,6 +44,9 @@ function Labels.apply(component, slot, positions, triangles, normals, basic)
             colors[i] = {R=1,G=1,B=1,A=1}
         end
         if not material or not material:IsValid() then
+            local atlas = StaticFindObject(atlasPath)
+            if not atlas or not atlas:IsValid() then atlas = LoadAsset(atlasPath) end
+            assert(atlas and atlas:IsValid(), "Printed-label texture unavailable")
             material = StaticFindObject(materialPath)
             if not material or not material:IsValid() then material = LoadAsset(materialPath) end
         end

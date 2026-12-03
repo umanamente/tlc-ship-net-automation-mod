@@ -1,8 +1,7 @@
 """Compile the controller's two authored LODs into a UE 5.8 builder StaticMesh.
 
-The template is UAssetGUI's JSON for /Engine/BasicShapes/Cube on Steam build
-25982825. All vertex, index, physics and native render payloads are authored
-here from the same centimetre-space model used by the working controller.
+Use the stock /Engine/BasicShapes/Cube as the serialization template and the
+controller model as the source of the preview geometry and collision.
 """
 
 import argparse
@@ -16,7 +15,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from cook_visual_asset import write_visual_asset
-from construction_packages import imports_for
 
 BASE = Path(__file__).resolve().parents[1]
 SOURCE = BASE / "src/ShipNetAutomation/Scripts/shipnet/rail_controller.snm"
@@ -24,7 +22,6 @@ BASIC_SOURCE = SOURCE.with_name("basic_controller.snm")
 NAME = "SM_WinchAutomator"
 PACKAGE = "/Game/Mods/ShipNetAutomation/" + NAME
 MATERIAL = "BasicShapeMaterial"
-MARKINGS = "MI_WinchMarkings"
 LOD1_SCREEN_SIZE = 0.25
 # (Center, full size), in cabinet-local cm. The outer lid is at Z=66.70.
 # The central tread is 0.75 cm higher. Both retain the +52 cm winch clearance.
@@ -54,47 +51,39 @@ class RenderMesh:
 
 
 def read_lod(source):
-    from build_markings import marking_uv
-
     data = source.read_bytes()
     groups = {b"SNR2": ("body", "hatch", "drive", "fill"), b"SNRB": ("body", "drive", "beacon")}
     if data[:4] not in groups:
         raise ValueError("Unknown winch model format")
     cursor = 4
     mesh = RenderMesh()
-    material_indices = [[], []]
     for group in groups[data[:4]]:
         x, y, z, sections = struct.unpack_from("<3fH", data, cursor)
         cursor += 14
         for slot in range(sections):
             red, green, blue, _, count, length = struct.unpack_from("<4fII", data, cursor)
             cursor += 24
-            # Empty cargo is the default pose for a newly built controller.
-            keep = group != "fill"
+            # Cargo and printed markings are added by the working device.
+            keep = group != "fill" and not (group == "body" and slot == 8)
             if keep:
                 first = len(mesh.points)
-                printed = group == "body" and slot == 8
                 vertex_color = tuple(round(255 * min(1.0, max(0.0, c))) for c in (blue, green, red))
                 for px, py, pz, nx, ny, nz in struct.iter_unpack("<6h", data[cursor:cursor + 12 * count]):
                     point = (px / 100 + x, py / 100 + y, pz / 100 + z)
                     mesh.points.append(point)
                     mesh.normals.append((nx / 32767, ny / 32767, nz / 32767))
-                    mesh.colors.append((255, 255, 255) if printed else vertex_color)
-                    mesh.uv.append(marking_uv(data[:4] == b"SNRB", point) if printed else
-                                   (point[0] / 128, (point[1] + point[2]) / 128))
+                    mesh.colors.append(vertex_color)
+                    mesh.uv.append((point[0] / 128, (point[1] + point[2]) / 128))
             cursor += 12 * count
             if keep:
                 section_indices = struct.unpack_from(f"<{length}H", data, cursor)
                 if length % 3 or (length and max(section_indices) >= count):
                     raise ValueError(f"Invalid {source.name} {group} section {slot}")
-                material_indices[int(printed)].extend(first + i for i in section_indices)
+                mesh.indices.extend(first + i for i in section_indices)
             cursor += 2 * length
     if cursor != len(data) or len(mesh.points) > 65535:
         raise ValueError("Invalid controller geometry")
-    for material, indices in enumerate(material_indices):
-        if indices:
-            mesh.sections.append((material, len(mesh.indices), len(indices) // 3, min(indices), max(indices)))
-            mesh.indices.extend(indices)
+    mesh.sections.append((0, 0, len(mesh.indices) // 3, min(mesh.indices), max(mesh.indices)))
     return mesh
 
 
@@ -181,7 +170,7 @@ def cook(template, output, uassetgui, usmap, *, basic=False):
     collision = BASIC_COLLISION_BOXES if basic else COLLISION_BOXES
     a = json.loads(template.read_text(encoding="utf-8-sig"))
     if a["FolderName"] != "/Engine/BasicShapes/Cube":
-        raise ValueError("Expected the 25982825 Engine cube package layout")
+        raise ValueError("Expected the stock Engine cube package layout")
     body, _, mesh = a["Exports"]
     far_source = source.with_stem(source.stem + "_lod1")
     lods = [read_lod(path) for path in (source, far_source)]
@@ -194,13 +183,6 @@ def cook(template, output, uassetgui, usmap, *, basic=False):
     for entry in a["Imports"]:
         for field in ("ObjectName", "PackageName"):
             entry[field] = names.get(entry[field], entry[field])
-    ink_import = imports_for(a)("/Game/Mods/ShipNetAutomation/" + MARKINGS, MARKINGS,
-                                "/Script/Engine", "MaterialInstanceConstant")
-    for entry in a["Imports"]:
-        for field in ("ObjectName", "ClassName", "ClassPackage", "PackageName"):
-            if entry[field] not in a["NameMap"]:
-                a["NameMap"].append(entry[field])
-
     properties = {p["Name"]: p for p in mesh["Data"]}
     box = properties["ExtendedBounds"]["Value"]
     ref_vector = next(p for p in box if p["Name"] == "BoxExtent")
@@ -208,25 +190,20 @@ def cook(template, output, uassetgui, usmap, *, basic=False):
     sphere["Value"] = radius
     properties["ExtendedBounds"]["Value"] = [
         vector_property(ref_vector, "Origin", origin), vector_property(ref_vector, "BoxExtent", extent), sphere]
-    slots = properties["StaticMaterials"]["Value"]
-    slots.append(copy.deepcopy(slots[0]))
-    materials = []
-    for i, (material, import_index) in enumerate(((MATERIAL, -5), (MARKINGS, ink_import))):
-        slots[i]["Name"] = str(i)
-        for field in slots[i]["Value"]:
-            if field["Name"] in ("MaterialSlotName", "ImportedMaterialSlotName"):
-                field["Value"] = material
-            if field["Name"] == "MaterialInterface":
-                field["Value"] = import_index
-            if field["Name"] == "UVChannelData":
-                for v in field["Value"]:
-                    if v["Name"] == "LocalUVDensities":
-                        v["Value"] = 128.0 if v["ArrayIndex"] == 0 else 0.0
-        materials.append((import_index, a["NameMap"].index(material)))
+    slot, = properties["StaticMaterials"]["Value"]
+    for field in slot["Value"]:
+        if field["Name"] in ("MaterialSlotName", "ImportedMaterialSlotName"):
+            field["Value"] = MATERIAL
+        if field["Name"] == "MaterialInterface":
+            field["Value"] = -5
+        if field["Name"] == "UVChannelData":
+            for v in field["Value"]:
+                if v["Name"] == "LocalUVDensities":
+                    v["Value"] = 128.0 if v["ArrayIndex"] == 0 else 0.0
     mesh["Data"] = [properties["StaticMaterials"], properties["ExtendedBounds"]]
     mesh["ObjectName"] = name
-    mesh["CreateBeforeSerializationDependencies"] = [-5, ink_import, 1]
-    mesh["Extras"] = base64.b64encode(render_payload(lods, materials, guid)).decode()
+    mesh["CreateBeforeSerializationDependencies"] = [-5, 1]
+    mesh["Extras"] = base64.b64encode(render_payload(lods, [(-5, a["NameMap"].index(MATERIAL))], guid)).decode()
     body["CreateBeforeCreateDependencies"], body["OuterIndex"] = [2], 2
     boxes = body["Data"][0]["Value"][0]["Value"]
     template_box, = boxes

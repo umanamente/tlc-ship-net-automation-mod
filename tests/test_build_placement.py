@@ -8,8 +8,8 @@ from test_observer import SCRIPTS, WORLD
 PLACEMENT = r"""
 local BUILT=require("shipnet.fit").builtClass
 local BASIC=require("shipnet.variants").basic
-local GEN="/Game/Mods/ShipNetAutomation/BP_WinchMountGenerator.BP_WinchMountGenerator_C"
 local SOCKET="/Game/Blueprints/Fabrication/BP_CraftingLocationGenerator_SocketMatch.BP_CraftingLocationGenerator_SocketMatch_C"
+local DEFAULT="/Game/Blueprints/Fabrication/BP_CraftingLocationGenerator_Default.BP_CraftingLocationGenerator_Default_C"
 local ITEM="/Game/Data/Assets/Modules/DA_Item_Module_WinchAutomator.DA_Item_Module_WinchAutomator"
 local BLDR="/Game/Blueprints/Fabrication/BP_FabricationPlacementComponent.BP_FabricationPlacementComponent_C"
 local FACTORY="/Game/Mods/ShipNetAutomation/BP_WinchBuildFactory.BP_WinchBuildFactory_C"
@@ -51,7 +51,10 @@ data[playerState].HasSkill=function(_,which)
     if which==basicSkill then return basicResearched end
     assert(which==skill);return researched
 end
-gen=actor("Generator",{[GEN]=true}); builder=actor("Builder",{[BLDR]=true})
+gen=actor("Generator",{[SOCKET]=true}); builder=actor("Builder",{[BLDR]=true})
+local generatorItem=recipe
+data[gen].GetOuter=function() return generatorItem end
+data[pawn].LocationFabricatorPlacementComponent=builder
 data[builder].owner=pawn;data[builder].CurrentItem=recipe
 data[gen].PlacementComponent=builder;data[gen].PlacementLocation=xyz(7,8,9);data[gen].PlacementRotation=rotation(0)
 data[builder].SourceActor=actor("PlayerBuildTool")
@@ -98,7 +101,7 @@ helpers[skillPath]=skill;helpers[BASIC.skill]=basicSkill;helpers[BASIC.item]=bas
 helpers[ITEM]=recipe;helpers["/Script/Engine.Default__KismetMathLibrary"]=mathlib
 helpers["/Script/Engine.Default__KismetSystemLibrary"]=system
 scoped=actor("ScopedFactory");helpers[FACTORY]=scoped
-data[gen].BuildFactoryClass=scoped
+data[gen].FabricatorFactory=scoped
 data[recipe].CraftingLocationGenerator=gen
 data[basicRecipe].CraftingLocationGenerator=gen
 syncLoads=0
@@ -113,13 +116,13 @@ stockCalls=0;siteResult=actor("InProgressSite")
 local function stockFabricate(owner,item,t,attachment)
     stockCalls=stockCalls+1;lastStock={owner=owner,item=item,frame=t,attach=attachment};return siteResult
 end
-rawset(builder,"Fabricator Factory",activeFactory)
+rawset(builder,"FabricatorFactory",activeFactory)
 locationPath=SOCKET..":GenerateLocation"
-setItemPath=BLDR..":SetCurrentItem";validatePath=FACTORY..":ValidateWinchBuild"
+setItemPath="/Script/Voyage.VoyageLocationFabricatorPlacementComponent:SetCurrentItem";validatePath=FACTORY..":ValidateWinchBuild"
 pressPath="/Script/Voyage.VoyageCharacterInputControlsComponent:OnInteractOneStarted"
 materialsPath="/Script/Voyage.VoyageFabricatorComponent:CanFabricateItem"
 interactionPath="/Script/Voyage.VoyagePlayerController:OnPlayerInteraction"
-actionPath=BLDR..":Fabricate";sitePath=SOCKET..":OnFabricate"
+actionPath=BLDR..":Fabricate";sitePath=DEFAULT..":OnFabricate"
 completedPath="/Game/Blueprints/Fabrication/BP_Location_Fabricator.BP_Location_Fabricator_C:AttachSpawnedActor"
 for _,key in ipairs({locationPath,setItemPath,validatePath,pressPath,materialsPath,interactionPath,actionPath,sitePath,completedPath,BLDR}) do helpers[key]=actor(key) end
 controls=actor("CharacterInputControls")
@@ -187,7 +190,9 @@ function sailAndTurn()
     nominal=transform(winchFrame,origin)
 end
 function selectItem(item)
-    data[builder].CurrentItem=item;hooks[setItemPath].pre(remote_param(builder),remote_param(item))
+    data[builder].CurrentItem=item
+    if item==recipe or item==basicRecipe then generatorItem=item end
+    hooks[setItemPath].pre(remote_param(builder),remote_param(item))
 end
 function press() hooks[pressPath].pre(remote_param(controls)) end
 function finishAction() return hooks[actionPath].pre(remote_param(builder)) end
@@ -444,12 +449,10 @@ class BuildPlacementTests(unittest.TestCase):
         self.assertIsNone(self.lua.eval("confirm(recipe)"))
         self.assertEqual(self.lua.eval("stockCalls"), 1)
         self.assertIsNone(self.lua.eval("confirm(unrelated)"))
-        # Selection has changed but UE is finishing a call through the interim factory.
-        self.lua.execute("data[builder].CurrentItem=unrelated;aim(nil);blocker=actor('BlockedWinch')")
-        self.assertTrue(self.lua.eval("confirm(unrelated)==siteResult and stockCalls==2"))
-        self.assertTrue(self.lua.eval("lastStock.item==unrelated and not factoryInstance.bCommitAllowed"))
-        self.assertIsNone(self.lua.eval("confirm(unrelated,root,nominal,actor('OtherPawn'))"))
-        self.assertEqual(self.lua.eval("stockCalls"),2)
+        # Only the winch recipes use this factory.
+        self.lua.execute("selectItem(unrelated)")
+        self.assertIsNone(self.lua.eval("confirm(unrelated)"))
+        self.assertEqual(self.lua.eval("stockCalls"), 1)
 
     def test_native_confirm_rejects_another_parent_and_obstruction_after_preview(self):
         self.assertTrue(self.lua.eval("ask().bSuccess"))
@@ -470,17 +473,17 @@ class BuildPlacementTests(unittest.TestCase):
             assert(not confirm(recipe) and stockCalls==0)
         """)
 
-    def test_recipe_change_map_reset_and_shutdown_restore_the_stock_factory(self):
+    def test_recipe_change_map_reset_and_shutdown_clear_preview_without_replacing_stock_factory(self):
         for release in ("selectItem(unrelated)", "placement:reset()", "placement:shutdown()"):
             self.lua.execute("selectItem(recipe);assert(ask().bSuccess)")
-            self.assertTrue(self.lua.eval('builder["Fabricator Factory"]==scoped'))
+            self.assertTrue(self.lua.eval("builder.FabricatorFactory==activeFactory and placement.preview~=nil"))
             self.lua.execute(release)
-            self.assertTrue(self.lua.eval('builder["Fabricator Factory"]==activeFactory'))
+            self.assertTrue(self.lua.eval("builder.FabricatorFactory==activeFactory and placement.preview==nil"))
         self.assertTrue(self.lua.eval("unhooked[locationPath] and unhooked[setItemPath] and unhooked[validatePath]"))
 
     def test_selecting_into_a_red_ghost_cannot_reuse_a_previous_recipes_green_state(self):
         self.lua.execute("selectItem(unrelated);data[builder].CanPlace=true;aim(nil);selectItem(recipe)")
-        self.assertTrue(self.lua.eval('builder["Fabricator Factory"]==scoped'))
+        self.assertTrue(self.lua.eval("builder.FabricatorFactory==activeFactory"))
         self.assertIsNone(self.lua.eval("confirm(recipe)"))
         self.assertEqual(self.lua.eval("stockCalls"),0)
 
@@ -488,11 +491,11 @@ class BuildPlacementTests(unittest.TestCase):
         self.lua.execute("""
             placement:shutdown();hooks={};data[controller].Pawn=nil
             placement:tick();assert(not placement.ready and next(hooks)==nil)
-            data[controller].Pawn=pawn;data[gen].BuildFactoryClass=nil;advance(2)
+            data[controller].Pawn=pawn;data[gen].FabricatorFactory=nil;advance(2)
             placement:tick();assert(not placement.ready and next(hooks)==nil)
-            data[gen].BuildFactoryClass=scoped;advance(2);placement:tick()
+            data[gen].FabricatorFactory=scoped;advance(2);placement:tick()
             assert(placement.ready and ask().bSuccess)
-            selectItem(unrelated);data[gen].BuildFactoryClass=nil;selectItem(recipe)
-            assert(not ask().bSuccess and builder["Fabricator Factory"]==activeFactory)
+            selectItem(unrelated);selectItem(recipe)
+            assert(ask().bSuccess and builder.FabricatorFactory==activeFactory)
         """)
         self.assertEqual(self.lua.eval("syncLoads"),0)

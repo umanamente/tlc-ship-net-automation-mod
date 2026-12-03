@@ -77,8 +77,8 @@ class ConstructionMeshTest(unittest.TestCase):
 
     def test_closed_pose_continuously_matches_the_runtime_model(self):
         points, normals, colors, triangles = construction.geometry()
-        self.assertEqual(len(points), 29286)
-        self.assertEqual(len(triangles), 16074 * 3)
+        self.assertEqual(len(points), 29282)
+        self.assertEqual(len(triangles), 16072 * 3)
         self.assertEqual(len(normals), len(points))
         self.assertEqual(len(colors), len(points))
         self.assertLess(max(triangles), len(points))
@@ -105,24 +105,23 @@ class ConstructionMeshTest(unittest.TestCase):
             self.assertAlmostEqual(max(zs) - min(zs), height, places=2)
 
     def test_two_native_lods_have_correct_buffers_sections_and_screen_sizes(self):
-        for source, section_triangles in ((construction.SOURCE, 2), (construction.BASIC_SOURCE, 10)):
+        for source in (construction.SOURCE, construction.BASIC_SOURCE):
             with self.subTest(model=source.name):
                 meshes = [construction.read_lod(path) for path in (source, source.with_stem(source.stem + "_lod1"))]
-                payload = construction.render_payload(meshes, [(-5, 9), (-12, 18)], bytes(16))
+                payload = construction.render_payload(meshes, [(-5, 9)], bytes(16))
                 self.assertEqual(struct.unpack_from("<i", payload, 34)[0], 2)
                 pos = 38
                 self.assertLess(len(meshes[1].indices), len(meshes[0].indices) * .60)
                 for mesh in meshes:
-                    self.assertEqual(struct.unpack_from("<2Bi", payload, pos), (5, 0, 2))
+                    self.assertEqual(struct.unpack_from("<2Bi", payload, pos), (5, 0, 1))
                     pos += 6
                     for section in mesh.sections:
                         values = struct.unpack_from("<10i", payload, pos)
                         pos += 40
                         self.assertEqual(values[:5], section)
                         self.assertEqual(values[5:7], (int(section[0] == 0),) * 2)
-                    slot, first, n, _, _ = mesh.sections[1]
-                    self.assertEqual((slot, n), (1, section_triangles))
-                    self.assertEqual(first + n * 3, len(mesh.indices))
+                    slot, first, n, _, _ = mesh.sections[0]
+                    self.assertEqual((slot, first, n * 3), (0, 0, len(mesh.indices)))
                     pos += 56 + 16  # source bounds, deviation, cooked/inline/RT flags
                     count = len(mesh.points)
                     self.assertEqual(struct.unpack_from("<2B4I", payload, pos), (5, 12, 12, count, 12, count))
@@ -135,9 +134,8 @@ class ConstructionMeshTest(unittest.TestCase):
                     pos += 26 + 8 * count
                     self.assertEqual(struct.unpack_from("<2I", payload, pos), (4, count))
                     pos += 8
-                    for i in set(mesh.indices[first:]):
+                    for i in (0, count // 2, count - 1):
                         u, v = struct.unpack_from("<2e", payload, pos + 4*i)
-                        self.assertTrue(0 <= u <= 1 and 0 <= v <= 1)
                         self.assertAlmostEqual(mesh.uv[i][0], u, delta=.0005)
                         self.assertAlmostEqual(mesh.uv[i][1], v, delta=.0005)
                     pos += 4 * count
@@ -148,7 +146,7 @@ class ConstructionMeshTest(unittest.TestCase):
                     size = 2 * len(mesh.indices)
                     self.assertEqual(struct.unpack_from("<3I", payload, pos), (0, 1, size))
                     self.assertEqual(struct.unpack_from(f"<{len(mesh.indices)}H", payload, pos+12), tuple(mesh.indices))
-                    pos += 12 + size + 4 + 16 + 36
+                    pos += 12 + size + 4 + 16 + 24
                     self.assertEqual(struct.unpack_from("<3I", payload, pos), (28*count + size, 0, 0))
                     pos += 12
                 self.assertEqual(payload[pos], 2)  # both inline
@@ -156,7 +154,6 @@ class ConstructionMeshTest(unittest.TestCase):
                 self.assertEqual([struct.unpack_from("<if", payload, pos + i*8) for i in range(8)],
                                  [(1, 1.0), (1, .25)] + [(1, 0)] * 6)
                 pos += 64
-                self.assertEqual(struct.unpack_from("<2B2i", payload, pos), (5, 0, 0, 2))
+                self.assertEqual(struct.unpack_from("<2B2i", payload, pos), (5, 0, 0, 1))
                 self.assertEqual(struct.unpack_from("<2i", payload, pos + 10), (-5, 9))
-                self.assertEqual(struct.unpack_from("<2i", payload, pos + 50), (-12, 18))
-                self.assertEqual(len(payload), pos + 90)
+                self.assertEqual(len(payload), pos + 50)

@@ -6,10 +6,16 @@
   "tested_game_builds": [
     {
       "steam_app_id": 1783560,
-      "steam_build_id": "25982825",
-      "game_version": "0.10.0.653173",
-      "project_version": "0.10.0"
+      "steam_build_id": "26971318",
+      "game_version": "0.11.0.655503",
+      "project_version": "0.11.0"
+    },
+    {
+      "steam_app_id": 1783560,
+      "steam_build_id": "27024100",
+      "game_version": "0.11.0.655540",
+      "project_version": "0.11.0"
     }
   ],
-  "tested_payload_sha256": "2c9a5c87384c32aebc0c9948e9afdb44b47d3828fa4a0216407ca038d910be85"
+  "tested_payload_sha256": "d20a1c1121ffe223352191843480872edc17fac13741487f1ba6ed345c766b6d"
 }

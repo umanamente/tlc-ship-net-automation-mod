@@ -56,7 +56,7 @@ function Trace:pressed(controls,builderClass,describeMount)
     a.source=valid(builder.SourceActor)
     write(self,a,string.format("input pressed: CanPlace=%s WaitingForConfirmation=%s source=%s factory=%s",
         tostring(builder.CanPlace),tostring(builder.WaitingForConfirmation),Trace.name(builder.SourceActor),
-        Trace.name(builder["Fabricator Factory"])))
+        Trace.name(valid(builder.GeneratorCurrent) and builder.GeneratorCurrent.FabricatorFactory)))
     if builder.CanPlace==false then
         write(self,a,"Build action disabled: "..disabledReason(builder))
         local detail=describeMount(builder,pc)
@@ -74,15 +74,10 @@ function Trace:validation(item,allowed,reason)
     write(self,a,allowed and "winch validation passed" or ("winch validation rejected: "..tostring(reason)))
 end
 
-function Trace:site(generator,site,genClass)
-    if not generator:IsA(genClass) then return end
-    local a=self.attempt
-    if not a then
-        local builder=generator.PlacementComponent
-        local kind=valid(builder) and variants.forItem(builder.CurrentItem)
-        if not kind then return end
-        a=self:start(kind.title)
-    end
+function Trace:site(item,site)
+    local kind=variants.forItem(item)
+    if not kind then return end
+    local a=self.attempt or self:start(kind.title)
     a.dispatched=true
     a.reportedSite=true
     if valid(site) then write(self,a,"game returned construction site: "..Trace.name(site))
@@ -109,7 +104,7 @@ function Trace:action(builder)
     self.attempt=nil
 end
 
-function Trace:register(hook,builderClass,genClass,socketClass,describeMount)
+function Trace:register(hook,builderClass,defaultGenerator,winchItem,describeMount)
     -- Diagnostics must not prevent registration of the actual placement hooks.
     local function observe(path,callback,post)
         local function read(...)
@@ -132,7 +127,7 @@ function Trace:register(hook,builderClass,genClass,socketClass,describeMount)
         end
     end)
     observe(builderClass..":Fabricate",function(ctx) self:action(ctx:get()) end)
-    observe(socketClass..":OnFabricate",function(ctx,site) self:site(ctx:get(),site:get(),genClass) end)
+    observe(defaultGenerator..":OnFabricate",function(ctx,site) self:site(winchItem(ctx:get()),site:get()) end)
     -- Native post-hook arguments on 527a483b are (context, return value, inputs...).
     observe("/Script/Voyage.VoyageFabricatorComponent:CanFabricateItem",function(ctx,result,item)
         local a=self.attempt
