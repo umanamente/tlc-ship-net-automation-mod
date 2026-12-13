@@ -61,6 +61,22 @@ def vortex_override(members):
     return (json.dumps(instructions, indent=2) + "\n").encode("utf-8")
 
 
+def package_contents(version, built_against, tested):
+    files = runtime_files()
+    files[MOD / "Logs/.gitkeep"] = LUA / "Logs/.gitkeep"
+    files[MOD / "LICENSE"] = ROOT / "LICENSE"
+    files[MOD / "installation.md"] = ROOT / "docs/gamers/installation.md"
+    payloads = {path.as_posix(): source.read_bytes() for path, source in files.items()}
+    payloads[(MOD / "BUILDINFO.json").as_posix()] = (
+        json.dumps({"mod_version": version, "built_against": built_against, "tested_game_builds": tested},
+                   indent=2, sort_keys=True) + "\n"
+    ).encode("utf-8")
+    # Only the Voyage tree is deployed. Keep the quick start in the ZIP.
+    payloads[VORTEX_OVERRIDE] = vortex_override(payloads)
+    payloads["README.txt"] = (ROOT / "docs/gamers/zip-readme.txt").read_bytes()
+    return payloads
+
+
 def package(require_tested=False):
     check()
     mod = metadata()
@@ -71,16 +87,7 @@ def package(require_tested=False):
     tested = verified_builds(mod)
     if require_tested and not tested:
         raise ValueError("Record an in-game compatibility check before releasing this runtime payload")
-    files = runtime_files()
-    files[MOD / "Logs/.gitkeep"] = LUA / "Logs/.gitkeep"
-    files[MOD / "LICENSE"] = ROOT / "LICENSE"
-    files[MOD / "installation.md"] = ROOT / "docs/gamers/installation.md"
-    payloads = {path.as_posix(): source.read_bytes() for path, source in files.items()}
-    payloads[(MOD / "BUILDINFO.json").as_posix()] = (
-        json.dumps({"mod_version": version, "built_against": built_against, "tested_game_builds": tested},
-                   indent=2, sort_keys=True) + "\n"
-    ).encode("utf-8")
-    payloads[VORTEX_OVERRIDE] = vortex_override(payloads)
+    payloads = package_contents(version, built_against, tested)
     archive = ROOT / "dist" / f"ShipNetAutomation-{version}.zip"
     archive.parent.mkdir(exist_ok=True)
     with NamedTemporaryFile(dir=archive.parent, prefix="shipnet-", suffix=".zip", delete=False) as tmp:

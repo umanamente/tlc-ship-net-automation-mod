@@ -94,15 +94,17 @@ class ReleaseMetadataTests(unittest.TestCase):
                 installed.write_bytes(b'local version = "0.2.0"\nreturn false\n')
                 self.assertNotEqual(package_mod.runtime_fingerprint(), package_mod.runtime_fingerprint(root / "installed"))
 
-    def test_vortex_override_keeps_lua_and_native_files_at_their_game_paths(self):
-        paths = [
-            r"Voyage\Binaries\Win64\ue4ss\Mods\ShipNetAutomation\Scripts\main.lua",
-            r"Voyage\Content\Paks\ShipNetWinch_P.pak",
-            r"Voyage\Mods\ShipNetAutomationCatalogue\ShipNetAutomationCatalogue.uplugin",
-        ]
-        members = [path.replace("\\", "/") for path in reversed(paths)]
-        instructions = json.loads(package_mod.vortex_override(members))
+    def test_vortex_deploys_the_manual_install_tree_and_leaves_the_readme_in_the_zip(self):
+        members = package_mod.package_contents("0.3.0", self.built, [self.tested])
+        self.assertEqual(members["README.txt"], (package_mod.ROOT / "docs/gamers/zip-readme.txt").read_bytes())
+        self.assertIn("Voyage/Binaries/Win64/ue4ss/Mods/ShipNetAutomation/installation.md", members)
+        self.assertIn("Voyage/Binaries/Win64/ue4ss/Mods/ShipNetAutomation/Scripts/main.lua", members)
+        self.assertIn("Voyage/Mods/ShipNetAutomationCatalogue/ShipNetAutomationCatalogue.uplugin", members)
+        for extension in ("pak", "ucas", "utoc"):
+            self.assertIn(f"Voyage/Content/Paks/ShipNetWinch_v07_P.{extension}", members)
 
+        paths = [name.replace("/", "\\") for name in sorted(members) if name.startswith("Voyage/")]
+        instructions = json.loads(members[package_mod.VORTEX_OVERRIDE])
         self.assertEqual(instructions[0], {"type": "setmodtype", "value": "thelastcaretaker-root"})
         self.assertEqual(instructions[1:], [
             {"type": "copy", "source": path, "destination": path} for path in paths

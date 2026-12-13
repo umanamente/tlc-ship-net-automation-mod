@@ -1,6 +1,21 @@
 # Troubleshooting
 
-- **Recipe missing.** Check the game root and the UE4SS log. The three files with the ShipNetWinch stem belong in **Voyage/Content/Paks**. The catalogue descriptor belongs in **Voyage/Mods/ShipNetAutomationCatalogue**. Research the recipe before opening the Build menu.
+## Missing from Engineering
+
+Look for **Winch Automator Basic** and **Winch Automator Advanced**. The mod adds controllers for the ship's existing fishing winch, so searching for a new net can miss both entries.
+
+1. [Check all three installation folders](installation.md#check-the-installation). If you unpacked the entire ZIP under `Paks\~mods`, [reinstall the mod](installation.md) from the original ZIP.
+2. Launch the game, load your save and open `Voyage\Binaries\Win64\ue4ss\UE4SS.log`. Search for `[ShipNetAutomation]`.
+   - **No line showing the mod version followed by `loaded`.** Check that UE4SS is installed for your game version and that `enabled.txt` and `Scripts\main.lua` are in the ShipNetAutomation mod folder.
+   - **`research or item is missing from the game asset registry`.** The script loaded, but the game could not find the research or recipe. Check the three `ShipNetWinch_v07_P` files in `Voyage\Content\Paks` and the `.uplugin` in `Voyage\Mods\ShipNetAutomationCatalogue`.
+3. If the entries are still missing, include your game, mod and UE4SS versions, installation method and relevant log lines in your report.
+
+## Missing from the Build menu
+
+Research the controller in **Engineering** first. Basic requires level 6 and Advanced requires level 10. Both are free to research from version 0.3.0 onward.
+
+## Placement and operation
+
 - **Red preview.** Check that the preview is aimed at the right area of the winch and that the mount is clear of cables, obstructions and an existing automator.
 - **Lightning icon on the whole display.** The receiver has no stored electricity. Attach a live cable and let it recharge. The switch returns when the receiver has charge.
 - **Raised drawer stays up.** Empty the Basic drawer. For Advanced, check power, cabinet space and the saved automation setting.
