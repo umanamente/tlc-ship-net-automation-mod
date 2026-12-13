@@ -18,6 +18,13 @@ Build the researched controller on the winch, connect **POWER IN**, then interac
 
 ## Installation
 
-Install with Vortex from [Nexus Mods](https://www.nexusmods.com/thelastcaretaker/mods/454?tab=files) or download the ZIP from [GitHub Releases](https://github.com/umanamente/tlc-ship-net-automation-mod/releases). See the [installation instructions](docs/gamers/installation.md) for the UE4SS requirement and manual steps. The [player guide](docs/gamers/guide.md) covers research and operation, and the [troubleshooting guide](docs/gamers/troubleshooting.md) covers common issues. Each release lists the game version and Steam BuildID used to build and test it. The same compatibility record is included in the ZIP and the [changelog](CHANGELOG.md).
+Close the game and install [UE4SS for The Last Caretaker](https://www.nexusmods.com/thelastcaretaker/mods/4?tab=files) first. Both installation methods require it.
+
+- **[Vortex](docs/gamers/installation.md#vortex) (recommended).** Choose **Mod Manager Download** on [Nexus Mods](https://www.nexusmods.com/thelastcaretaker/mods/454?tab=files), then enable and deploy the mod. Vortex places the files in all three folders automatically.
+- **[Manual installation](docs/gamers/installation.md#manual-installation).** Open the release ZIP from Nexus or [GitHub Releases](https://github.com/umanamente/tlc-ship-net-automation-mod/releases). Copy its **Voyage** folder into the folder Steam opens under **Properties → Installed Files → Browse**. Merge the two **Voyage** folders. **Do not unpack the ZIP into `Paks` or `Paks\~mods`.**
+
+Look for **Winch Automator Basic** and **Winch Automator Advanced** in **Engineering**. If they are missing, [check the installed files](docs/gamers/installation.md#check-the-installation).
+
+See the [player guide](docs/gamers/guide.md) for research and operation, or [troubleshooting](docs/gamers/troubleshooting.md) for common issues. Each release, the ZIP's `BUILDINFO.json` and the [changelog](CHANGELOG.md) list the game versions and Steam BuildIDs used for building and testing.
 
 For contributions, see [local development setup](docs/maintainers/development.md), the [asset pipeline](docs/maintainers/asset-pipeline.md) and [architecture decisions](docs/maintainers/adr/README.md). AI agents start with [AGENTS.md](AGENTS.md).
