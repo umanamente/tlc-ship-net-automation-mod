@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.0 (2026-12-18)
+
+### ⚠ BREAKING CHANGES
+
+* This release requires The Last Caretaker 0.12. Players on 0.11 should keep Ship Net Automation 0.3.0. When upgrading, replace all three ShipNetWinch_v07_P files together.
+
+### Bug Fixes
+
+* prevent a startup crash on The Last Caretaker 0.12 ([085363d](https://github.com/umanamente/tlc-ship-net-automation-mod/commit/085363d3ed7fdee9cecb5f5cabff99097303f2bb))
+
+<!-- game-builds:start -->
+
+> **Built and tested on** ✅ `0.12.0.656598` (BuildID `27464364`)
+
+<!-- game-builds:end -->
+
 ## 0.3.0 (2026-12-03)
 
 ### Features
