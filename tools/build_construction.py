@@ -42,6 +42,20 @@ def run(*args):
     subprocess.run([str(arg) for arg in args], check=True)
 
 
+def check_winch_schema(objects):
+    # Unversioned properties are read by position. A round trip with the same
+    # stale mapping can succeed even when Voyage cannot load the recipe.
+    for owner, index, name, kind in (
+            ("VoyageItemDropVariation", 1, "FarProxyMesh", "SoftObjectProperty"),
+            ("VoyageSkill", 0, "Properties", "MapProperty"),
+            ("ModuleSocketComponent", 2, "SocketId", "UInt32Property"),
+            ("ModuleSocketComponent", 9, "bAllowMountedCable", "BoolProperty")):
+        properties = objects.get("/Script/Voyage." + owner, {}).get("properties", [])
+        if index >= len(properties) or (properties[index]["name"], properties[index]["type"]) != (name, kind):
+            raise ValueError(f"Unexpected {owner} layout at slot {index} (expected {name}). "
+                             "Check the JMAP against the target Voyage build before cooking.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("retoc", "repak", "uassetgui", "jmap-dumper", "jmap", "game-paks", "stage"):
@@ -66,6 +80,7 @@ def main():
     mappings = stage / "VoyageAndWinch.usmap"
     reflection = load(args.jmap)
     objects = reflection["objects"]
+    check_winch_schema(objects)
     socket = objects[f"{SOCKET}.{short(SOCKET)}_C"]
     tags = next((p for p in socket["properties"] if p["name"] == "MatchedSocketTags"), {})
     base = objects["/Script/Voyage.VoyageCraftingLocationGenerator"]

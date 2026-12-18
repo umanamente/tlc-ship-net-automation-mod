@@ -18,6 +18,8 @@ The beta recipes each own an instance of Voyage's stock socket generator. The re
 
 The construction meshes carry the placement shape and collision boxes. The installed controllers use the authored **.snm** geometry and load the markings atlas when the model needs it.
 
+Voyage 0.12 added `FarProxyMesh` to `VoyageItemDropVariation`, `Properties` to `VoyageSkill` and `bAllowMountedCable` to `ModuleSocketComponent`. These insertions shift the property slots in unversioned assets. A 0.11 recipe can fail with `Bad name index` before the main menu. The builder checks the affected slots in the JMAP before serialization. The renamed `SocketId` field keeps the same per-controller value and the inlet keeps its existing name and GUID.
+
 ## Manifest and game identity
 
 `native/build-manifest.json` stores individual SHA-256 fingerprints for inputs and outputs of both stages. It also records the project version and Steam BuildID used for the cook, hashes of the relevant game indexes and JMAP, Blender version, Python/Pillow/cityhash versions and hashes of the tool executables.

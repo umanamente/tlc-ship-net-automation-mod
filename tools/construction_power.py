@@ -48,7 +48,7 @@ def socket_view(view_layout, variant):
     view = fields(deepcopy(view_layout["Data"]))
     # Use a stable template ID and SCS name. Voyage assigns its own socket ID
     # to the live instance while registering it with its owning module.
-    view["SocketID"]["Value"] = crc32(f"{variant.carrier}.{INLET}".encode("ascii"))
+    view["SocketId"]["Value"] = crc32(f"{variant.carrier}.{INLET}".encode("ascii"))
     view["bAutoInitialize"]["Value"] = True
     port = view["Port"]
     port["Value"] = [enum("Type", "EModuleSocketType", "ST_Input"),

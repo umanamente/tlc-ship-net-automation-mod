@@ -1,5 +1,9 @@
 # Troubleshooting
 
+## Crash before the main menu after updating to 0.12
+
+If the crash report mentions `DA_Item_Module_WinchAutomator` and `Bad name index`, check the **built_against** entry in `Voyage\Binaries\Win64\ue4ss\Mods\ShipNetAutomation\BUILDINFO.json`. Game 0.12 needs the [package built for 0.12](installation.md). Close the game and update the entire mod, including the three files under `Voyage\Content\Paks`. Check for leftover copies under `Paks\~mods`. This error occurs while loading the recipe, before the game reads a world save.
+
 ## Missing from Engineering
 
 Look for **Winch Automator Basic** and **Winch Automator Advanced**. The mod adds controllers for the ship's existing fishing winch, so searching for a new net can miss both entries.

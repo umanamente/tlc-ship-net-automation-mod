@@ -1,6 +1,8 @@
 Ship Net Automation for The Last Caretaker
 
-For Update 7.0, use Ship Net Automation 0.3.0 or later.
+Built for game version 0.12.0.656598 (Steam BuildID 27464364).
+Replace all three ShipNetWinch_v07_P files together when updating.
+For game version 0.11.0 (Update 7.0), use Ship Net Automation 0.3.0.
 Close the game. Both installation methods require UE4SS for your game version.
 https://www.nexusmods.com/thelastcaretaker/mods/4?tab=files
 

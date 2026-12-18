@@ -227,7 +227,7 @@ class FitPowerTest(unittest.TestCase):
             function health:OverrideHealth(v) self.Health=v end
             function shell:ActorHasTag() return false end
             function FName(name) return name end
-            inlet.SocketID=1155321963
+            inlet.SocketId=1155321963
             inlet.connected=true
             assert(probe:bindBuilt(shell,kind).status=="waiting_for_socket")
             assert(not inlet.inits and not inlet.reloads)
@@ -236,7 +236,7 @@ class FitPowerTest(unittest.TestCase):
             inlet:ReloadMesh()
             assert(probe:bindBuilt(shell,kind).status=="native_input")
             assert(probe:builtStatus(shell).connected and health.Health==337)
-            assert(inlet.SocketID==1155321963 and not inlet.inits and inlet.reloads==1 and additions==0)
+            assert(inlet.SocketId==1155321963 and not inlet.inits and inlet.reloads==1 and additions==0)
             health.Health=0
             probe:builtStatus(shell)
             assert(health.Health==500)

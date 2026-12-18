@@ -128,6 +128,6 @@ def verify_basic_module(asset):
     port = fields(by_name[INLET + "_GEN_VARIABLE"]["Data"])
     if (len(scs["AllNodes"]["Value"]) != 2 or root_node["InternalVariableName"]["Value"] != "StaticMesh"
             or child_node["InternalVariableName"]["Value"] != INLET or child_node["VariableGUID"]["Value"][0]["Value"] != SOCKET_GUID
-            or port["SocketID"]["Value"] != crc32(f"{BASIC.carrier}.{INLET}".encode("ascii"))
+            or port["SocketId"]["Value"] != crc32(f"{BASIC.carrier}.{INLET}".encode("ascii"))
             or port["OwningModule"]["Value"] != MODULE or fields(by_name["ModuleComponent"]["Data"])["ModuleName"]["Value"] != MODULE):
         raise ValueError("Basic must retain its physical mesh root and persistent electrical inlet identity")
