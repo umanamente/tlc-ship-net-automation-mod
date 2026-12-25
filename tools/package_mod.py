@@ -36,7 +36,8 @@ def runtime_files():
 
 def runtime_fingerprint(installed_at=None):
     digest = hashlib.sha256()
-    for destination, source in sorted(runtime_files().items()):
+    # Path order depends on the host. Windows order keeps the hash equal to the ones recorded there.
+    for destination, source in sorted(runtime_files().items(), key=lambda item: PureWindowsPath(item[0])):
         data = (installed_at / destination if installed_at is not None else source).read_bytes()
         if destination == ENTRY:
             data = re.sub(rb'^local version = "[0-9a-z.-]+"$', b'local version = ""', data, flags=re.MULTILINE)
