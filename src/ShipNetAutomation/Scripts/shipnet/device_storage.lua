@@ -201,6 +201,16 @@ function Store:inspect(preview,ship)
     return {status="unavailable",detail=tostring(report)}
 end
 
+-- The cabinet class starts at 50 kg on every load. The native setter also notifies open inventory windows.
+function Store:setCapacity(kg)
+    return pcall(function()
+        assert(valid(self.carrier),"Built controller unavailable")
+        local inv=owned_inventory(self.carrier)
+        inv:SetMaxWeightLimit(kg)
+        assert(math.abs(inv.MaxWeightLimit-kg)<.01,"Game kept the previous cabinet capacity")
+    end)
+end
+
 function Store:open(pc,preview,ship,allowCreate)
     if not valid(pc) or not pc:IsLocalController() or not valid(ship) or not same(pc:GetWorld(),ship:GetWorld()) then
         return false,"Local barge or controller unavailable"

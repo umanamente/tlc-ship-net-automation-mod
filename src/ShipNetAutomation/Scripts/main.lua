@@ -32,6 +32,7 @@ end
 
 local runtime = fit_module.new()
 local built, device_runtime
+local caretakerkit
 local catalog = build_catalog.new({log=log})
 local basicCatalog = build_catalog.new({log=log, variant=variants.basic})
 local placement = build_placement.new({log=log,onCompleted=function() built.nextScan=0 end})
@@ -236,6 +237,7 @@ end
 runtime:setInteractionHandlers({screen=function(pc) return open_device(runtime,pc) end, log=log})
 built = built_controller.new({handlers={
     screen=function(pc) return open_device(built:runtimeForInteraction(),pc) end, log=log,
+    cabinetCapacity=function() return caretakerkit and caretakerkit.capacityKg() end,
 }})
 local next_device_refresh = 0
 local function pump()
@@ -299,17 +301,42 @@ if not ok or type(loop) ~= "number" then
     return
 end
 
-local function bind_toggle(modifiers)
+local function queue_toggle()
+    if not active or loading then return false, "Winch settings unavailable" end
+    key_toggle = true
+end
+
+if ModRef and type(ModRef.GetSharedVariable) == "function" then
+    local connected, kit = pcall(function()
+        return require("shipnet.caretakerkit").connect({
+            version = version, toggle = queue_toggle,
+            ownsInput = function()
+                return panel:is_open() or (device_runtime and device_runtime.screen and device_runtime.screen.focus)
+            end,
+            debugEnabled = function() return state.debugEnabled end,
+            setDebug = function(value)
+                action("set_debug", value)
+                panel:refresh()
+                if state.debugEnabled == value then return true end
+                return nil, state.message
+            end,
+        })
+    end)
+    if connected then caretakerkit = kit else log("Caretaker Kit settings: " .. tostring(kit)) end
+end
+
+local function bind_toggle(shortcut, modifiers)
     if type(IsKeyBindRegistered) == "function" then
         local checked, occupied = pcall(IsKeyBindRegistered, Key.F4, modifiers)
         if not checked or occupied then return false end
     end
-    return pcall(RegisterKeyBind, Key.F4, modifiers, function() if active and not loading then key_toggle = true end end)
+    if caretakerkit then return caretakerkit.bind(shortcut) ~= nil end
+    return pcall(RegisterKeyBind, Key.F4, modifiers, queue_toggle)
 end
 local binding = "F4"
-if not bind_toggle({}) then
+if not bind_toggle(binding, {}) then
     binding = "Ctrl+Shift+F4"
-    if not ModifierKey or not bind_toggle({ModifierKey.CONTROL, ModifierKey.SHIFT}) then
+    if not ModifierKey or not bind_toggle(binding, {ModifierKey.CONTROL, ModifierKey.SHIFT}) then
         binding = "unavailable (key binding conflict)"
     end
 end
@@ -342,6 +369,7 @@ end
 if ModRef then
     ModRef.OnUnload = function()
         active = false
+        if caretakerkit then caretakerkit.disconnect() end
         placement:shutdown()
         built:reset()
         if writer then stop("mod_unload", false) end

@@ -39,6 +39,9 @@ function M.resolve(tag)
     return "en"
 end
 
+function M.kilogram(tag) return (rows[tag] or rows.en)[7] end
+function M.settingsPrompt(tag) return prompts[tag] or prompts.en end
+
 local function string_value(x) return type(x)=="string" and x or x:ToString() end
 function M.culture()
     local ok,tag,locale=pcall(function()
@@ -96,7 +99,7 @@ function M.readout(status, tag, locale)
     local kw=status.automationDrawKW
     local power=not finite(kw) and "—" or kw>=1 and number(kw,locale).." "..r[11] or number(kw*1000,locale).." "..r[10]
     return {catch=r[1], label=r[2], mode=status.automationEnabled and r[3] or r[4],
-        action=status.automationEnabled and r[13] or r[12], warning=r[5], prompt=prompts[tag] or prompts.en,
+        action=status.automationEnabled and r[13] or r[12], warning=r[5], prompt=M.settingsPrompt(tag),
         weight=number(finite(w) and w/scale,locale).." / "..number(finite(cap) and cap/scale,locale).." "..unit,
         fraction=finite(w) and finite(cap) and cap>0 and math.min(1,w/cap) or 0,
         power=power, empty=M.emptyBuffer(status.power)}

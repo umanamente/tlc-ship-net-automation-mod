@@ -220,6 +220,17 @@ class FitTests(unittest.TestCase):
             and carrier.Tags[2].name=="Snapped" and carrier.Tags[3].name=="Custom_42" and carrier.Tags[4].name=="NoGrab"'''))
         self.assertEqual(self.lua.eval("inv.Access"),0)
         self.assertFalse(self.lua.eval("carrier.StaticMesh:IsVisible()"))
+        self.lua.execute("""
+            limits={}; data[inv].MaxWeightLimit=80
+            data[inv].SetMaxWeightLimit=function(self,kg) limits[#limits+1]=kg; data[self].MaxWeightLimit=kg end
+            manager.handlers.cabinetCapacity=function() return wanted end
+            local function choose(kg) wanted=kg; builtRuntime:tick(); builtRuntime:tick() end
+            choose(nil); choose(50); assert(#limits==0,"The default must keep a limit set by another mod")
+            choose(1500); choose(nil); choose(50)
+        """)
+        self.assertEqual(list(self.lua.globals().limits.values()), [1500, 50])
+        self.lua.execute("wanted=300; manager:reset(); advance(3); manager:tick(); builtRuntime:tick()")
+        self.assertEqual(list(self.lua.globals().limits.values()), [1500, 50, 300])
         self.lua.execute("manager:reset()")
         self.assertTrue(self.lua.eval("not manager:isBound() and carrier:IsValid() and carrier.StaticMesh:IsVisible()"))
         self.assertEqual(self.lua.eval("spawnCount+destroyed"),0)
