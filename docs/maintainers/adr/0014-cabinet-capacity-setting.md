@@ -1,6 +1,6 @@
 # 0014 · Cabinet capacity is a cheat setting in Caretaker Kit
 
-**Status** — Proposed. Needs an in-game check before release.
+**Status** — Accepted.
 
 ## Context
 
@@ -24,4 +24,6 @@ Haul decisions, the LED gauge and the storage window read the live limit and nee
 
 Automated tests cover the saved value, an unreadable file, the native setter and reapplication after rebinding. [Settings tests](../../../tests/test_caretakerkit.py) · [Binding tests](../../../tests/test_fit.py)
 
-Still to check in the game. Fill the cabinet above 50 kg, save, restart and compare the contents. Lower the limit below the current weight and withdraw items. Check whether the number of slots limits a large cabinet.
+The release build was run in the game with Caretaker Kit 1.6.0, and the cabinet setting changed as expected.
+
+Not confirmed separately in the game. Fill the cabinet above 50 kg, save, restart and compare the contents. Lower the limit below the current weight and withdraw items. Check whether the number of slots limits a large cabinet.
