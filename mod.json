@@ -1,7 +1,7 @@
 {
   "id": "ShipNetAutomation",
   "name": "Ship Net Automation",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "steam_app_id": 1783560,
   "tested_game_builds": [
     {

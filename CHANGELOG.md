@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0 (2026-12-25)
+
+### Features
+
+* require Caretaker Kit 1.6.0 for the in-game settings ([6369627](https://github.com/umanamente/tlc-ship-net-automation-mod/commit/6369627f1caaecf9030cc6803b97704e60b80ae4))
+* **settings:** add a cabinet capacity setting through Caretaker Kit ([b4189a6](https://github.com/umanamente/tlc-ship-net-automation-mod/commit/b4189a61dd3685fc863cd8a2c302bf1f30926c98))
+
+<!-- game-builds:start -->
+
+> **Built and tested on** ✅ `0.12.0.656598` (BuildID `27464364`)
+
+<!-- game-builds:end -->
+
 ## 1.0.0 (2026-12-18)
 
 ### ⚠ BREAKING CHANGES
