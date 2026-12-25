@@ -1,5 +1,5 @@
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -93,6 +93,17 @@ class ReleaseMetadataTests(unittest.TestCase):
                 self.assertEqual(package_mod.runtime_fingerprint(), package_mod.runtime_fingerprint(root / "installed"))
                 installed.write_bytes(b'local version = "0.2.0"\nreturn false\n')
                 self.assertNotEqual(package_mod.runtime_fingerprint(), package_mod.runtime_fingerprint(root / "installed"))
+
+    def test_runtime_fingerprint_does_not_depend_on_the_order_of_paths_on_the_host(self):
+        with TemporaryDirectory() as folder:
+            source = Path(folder) / "file"
+            source.write_bytes(b"data")
+            windows = {PureWindowsPath(name): source for name in ("Mod/enabled.txt", "Mod/Scripts/main.lua")}
+            posix = {PurePosixPath(name): source for name in ("Mod/Scripts/main.lua", "Mod/enabled.txt")}
+            with patch.object(package_mod, "runtime_files", return_value=windows):
+                expected = package_mod.runtime_fingerprint()
+            with patch.object(package_mod, "runtime_files", return_value=posix):
+                self.assertEqual(package_mod.runtime_fingerprint(), expected)
 
     def test_vortex_deploys_the_manual_install_tree_and_leaves_the_readme_in_the_zip(self):
         members = package_mod.package_contents("0.3.0", self.built, [self.tested])
