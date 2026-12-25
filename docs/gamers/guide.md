@@ -25,8 +25,8 @@ You can haul at any weight using the stock lever. Advanced transfers what fits w
 
 ## Change the cabinet capacity
 
-Install [Caretaker Kit](https://www.nexusmods.com/thelastcaretaker/mods/491) to edit the mod's settings in the game. Open **Mod Settings → Ship Net Automation** and enable the **Cheats** filter at the bottom of the mod list. **Cabinet capacity** sets the weight limit of the Advanced cabinet from 50 to 3000 kg. Drag the slider to a common value, or click the number beside it and type an exact one. The default is 50 kg.
+The mod's settings open through [Caretaker Kit](https://www.nexusmods.com/thelastcaretaker/mods/491), a [required mod](installation.md). Open **Mod Settings → Ship Net Automation** and enable the **Cheats** filter at the bottom of the mod list. **Cabinet capacity** sets the weight limit of the Advanced cabinet from 50 to 3000 kg. Drag the slider to a common value, or click the number beside it and type an exact one. The default is 50 kg.
 
 The change applies immediately to the mounted cabinet and is stored for your Windows user, so it covers all your saves. Lowering the limit keeps the contents, and automatic unloading waits until there is room. Unloading still runs at 5 kg/s, so 1500 kg takes about five minutes.
 
-The mod works without Caretaker Kit and keeps the last saved capacity.
+If Caretaker Kit is missing or disabled, the automators keep working with the last saved capacity, but you cannot change it in the game.

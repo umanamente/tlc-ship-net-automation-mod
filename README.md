@@ -18,7 +18,7 @@ Build the researched controller on the winch, connect **POWER IN**, then interac
 
 ## Installation
 
-Close the game and install [UE4SS for The Last Caretaker](https://www.nexusmods.com/thelastcaretaker/mods/4?tab=files) first. Both installation methods require it.
+Close the game and install [UE4SS for The Last Caretaker](https://www.nexusmods.com/thelastcaretaker/mods/4?tab=files) and [Caretaker Kit](https://www.nexusmods.com/thelastcaretaker/mods/491?tab=files) 1.6.0 or later first. Both installation methods require them.
 
 - **[Vortex](docs/gamers/installation.md#vortex) (recommended).** Choose **Mod Manager Download** on [Nexus Mods](https://www.nexusmods.com/thelastcaretaker/mods/454?tab=files), then enable and deploy the mod. Vortex places the files in all three folders automatically.
 - **[Manual installation](docs/gamers/installation.md#manual-installation).** Open the release ZIP from Nexus or [GitHub Releases](https://github.com/umanamente/tlc-ship-net-automation-mod/releases). Copy its **Voyage** folder into the folder Steam opens under **Properties → Installed Files → Browse**. Merge the two **Voyage** folders. **Do not unpack the ZIP into `Paks` or `Paks\~mods`.**
