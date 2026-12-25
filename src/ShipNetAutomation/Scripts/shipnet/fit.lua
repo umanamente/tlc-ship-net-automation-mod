@@ -17,6 +17,7 @@ local SAVED_WINCH = {X=-1968, Y=793.5, Z=-118}
 local CABINET_ORIGIN = {X=147.779,Y=-189.824,Z=126.859}
 local AXES = {"X", "Y", "Z", "Yaw"}
 local CARGO_WARNING_MARGIN_KG = 2
+local STOCK_CABINET_KG = 50
 
 local function opt(fn)
     local ok, result = pcall(fn)
@@ -172,6 +173,7 @@ local function forget(self)
     self.hatchDegrees,self.driveDegrees,self.powerState,self.powerAttempted=0,0,nil,false
     self.nextWorldCheck,self.nextPowerCheck=0,0
     self.lastFill,self.lastFillAlarm,self.lastFillUnloading,self.lastFillUpdate=nil,nil,nil,nil
+    self.capacityKg=nil
     self.power:reset()
 end
 
@@ -617,6 +619,19 @@ local function update_lod(self,actor)
     end
 end
 
+-- Leave the native limit alone until the player picks another capacity. Another mod may own it.
+local function update_capacity(self)
+    local setting=self.handlers and self.handlers.cabinetCapacity
+    if not setting or not self.built or self.variant==variants.basic then return end
+    local kg=setting()
+    if not kg or kg==(self.capacityKg or STOCK_CABINET_KG) then return end
+    self.capacityKg=kg
+    local ok,why=self.storage:setCapacity(kg)
+    if self.handlers.log then
+        self.handlers.log(ok and ("Cabinet capacity "..kg.." kg") or ("Cabinet capacity: "..tostring(why)))
+    end
+end
+
 function Fit:tick()
     if not self.actorRef then return end
     local actor,mount,ship=resolve(self.actorRef),resolve(self.mountRef),resolve(self.shipRef)
@@ -626,6 +641,7 @@ function Fit:tick()
         local world=opt(function() return ship:GetWorld() end)
         if same(parent,mount) and same(world,resolve(self.worldRef)) then
             update_lod(self,actor)
+            update_capacity(self)
             local net=resolve(self.netRef)
             local cargoChanged = false
             if self.cycle then

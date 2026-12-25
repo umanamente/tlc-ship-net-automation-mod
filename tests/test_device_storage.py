@@ -141,6 +141,22 @@ class DeviceStorageTest(unittest.TestCase):
         self.assertFalse(self.lua.eval("built:open(pc,preview,ship)")[0])
         self.assertEqual(self.lua.eval("created"),1)
 
+    def test_built_cabinet_capacity_uses_the_native_setter_and_reports_a_refusal(self):
+        self.lua.execute("""
+            carrier=misc:SpawnRuntimeActorFromClass(world,objects['/Game/Blueprints/Interactives/Containers/BP_Inventory_PlayerBox_Small.BP_Inventory_PlayerBox_Small_C'],preview:GetTransform(),{Value=0},nil,ship)
+            inv=carrier.VoyageInventoryWeightLimited; inv.MaxWeightLimit=50; inv.weight=6
+            function inv:GetCurrentMaxWeightLimit() return self.MaxWeightLimit end
+            function inv:SetMaxWeightLimit(kg) if not frozen then self.MaxWeightLimit=kg end end
+            built=Storage.forCarrier(carrier,sub)
+            assert(built:setCapacity(1500))
+        """)
+        report = self.lua.eval("built:inspect(carrier,ship)")
+        self.assertEqual(report.capacityKg, 1500)
+        self.assertEqual(report.weightKg, 6)
+        self.lua.execute("frozen=true")
+        self.assertFalse(self.lua.eval("built:setCapacity(50)")[0])
+        self.assertFalse(self.lua.eval("Storage.new():setCapacity(50)")[0])
+
     def test_recover_only_an_existing_legacy_box_on_the_bound_controllers_ship(self):
         self.lua.execute("""
             manager=require("shipnet.built_controller").new({handlers={}})

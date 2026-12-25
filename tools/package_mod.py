@@ -27,7 +27,7 @@ def version_from_lua():
 def runtime_files():
     files = {MOD / "enabled.txt": LUA / "enabled.txt"}
     for path in (LUA / "Scripts").rglob("*"):
-        if path.is_file() and path.suffix in (".lua", ".snm", ".layout"):
+        if path.is_file() and (path.suffix in (".lua", ".snm", ".layout") or path.name == "LICENSE"):
             files[MOD / path.relative_to(LUA)] = path
     for path in (*PACKAGES, DESCRIPTOR):
         files[path.relative_to("native")] = ROOT / path
