@@ -18,6 +18,10 @@ Look for **Winch Automator Basic** and **Winch Automator Advanced**. The mod add
 
 Research the controller in **Engineering** first. Basic requires level 6 and Advanced requires level 10. Both are free to research from version 0.3.0 onward.
 
+## Settings are missing from Mod Settings
+
+Install or update [Caretaker Kit](https://www.nexusmods.com/thelastcaretaker/mods/491?tab=files) to 1.6.0 or later, then restart the game. If **Cabinet capacity** is missing from the Ship Net Automation page, enable the **Cheats** filter at the bottom of the mod list. An older Caretaker Kit shows a number field without the slider.
+
 ## Placement and operation
 
 - **Red preview.** Check that the preview is aimed at the right area of the winch and that the mount is clear of cables, obstructions and an existing automator.

@@ -1,6 +1,6 @@
 # Player documentation
 
-- [Check the UE4SS requirement and choose your mod version](installation.md)
+- [Check the required mods and choose your mod version](installation.md)
 - [Install with Vortex (recommended)](installation.md#vortex) or [install manually](installation.md#manual-installation)
 - [Check the installed files](installation.md#check-the-installation)
 - [Research, build and use the automators](guide.md)

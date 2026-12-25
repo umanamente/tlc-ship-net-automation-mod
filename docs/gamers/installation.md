@@ -1,6 +1,6 @@
 # Installation
 
-**Close the game** and install [UE4SS for The Last Caretaker](https://www.nexusmods.com/thelastcaretaker/mods/4?tab=files) for your game version. Both Vortex and manual installs require UE4SS.
+**Close the game** and install [UE4SS for The Last Caretaker](https://www.nexusmods.com/thelastcaretaker/mods/4?tab=files) for your game version. Then install [Caretaker Kit](https://www.nexusmods.com/thelastcaretaker/mods/491?tab=files) 1.6.0 or later, which provides the mod's settings in the game. Both Vortex and manual installs require these two mods.
 
 - **Game 0.12.0** — Use the ZIP built for **0.12.0.656598** (Steam BuildID **27464364**). The older 0.3.0 package can crash this build before the main menu. Replace all three `ShipNetWinch_v07_P` files together, even though their names are unchanged.
 - **Update 7.0** — Use [Ship Net Automation 0.3.0](https://github.com/umanamente/tlc-ship-net-automation-mod/releases/tag/v0.3.0) for game version **0.11.0.655540** (Steam BuildID **27024100**).

@@ -8,7 +8,8 @@ Players who enlarge the stock net with another mod asked for a larger Advanced c
 
 ## Decision
 
-- Embed the Caretaker Kit SDK and publish the settings through it. The mod keeps working with UE4SS alone.
+- Embed the Caretaker Kit SDK and publish the settings through it.
+- List Caretaker Kit 1.6.0 or later as a required mod for players, because it draws the settings and its slider accepts typed values from that version. The Lua code does not enforce this. Without the host the automators and F4 keep working with the last saved capacity.
 - Tag the capacity `cheat`. Kit hides it until the player enables the Cheats filter.
 - Accept any whole number from 50 to 3000 kg. The slider has eight stops, 50, 100, 200, 300, 500, 1000, 1500 and 3000 kg, and a number field beside it takes an exact value. A linear slider over this range makes small values hard to pick. Kit prints captions for up to eight stops.
 - Store the value in the SDK's per-user JSON file.
