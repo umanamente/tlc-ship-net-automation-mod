@@ -30,3 +30,5 @@ The mod's settings open through [Caretaker Kit](https://www.nexusmods.com/thelas
 The change applies immediately to the mounted cabinet and is stored for your Windows user, so it covers all your saves. Lowering the limit keeps the contents, and automatic unloading waits until there is room. Unloading still runs at 5 kg/s, so 1500 kg takes about five minutes.
 
 If Caretaker Kit is missing or disabled, the automators keep working with the last saved capacity, but you cannot change it in the game.
+
+If you see **Install CaretakerKit**, select the mod name below it to see which mods use Kit. Select **×** to shrink the button or **«** to restore it. The game remembers your choice across restarts.
