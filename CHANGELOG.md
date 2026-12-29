@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1 (2026-12-29)
+
+### Bug Fixes
+
+* **ui:** let players collapse the Caretaker Kit install button ([a794352](https://github.com/umanamente/tlc-ship-net-automation-mod/commit/a79435213499fe07eec307405210792053653481))
+
+<!-- game-builds:start -->
+
+> **Built and tested on** ✅ `0.12.0.656598` (BuildID `27464364`)
+
+<!-- game-builds:end -->
+
 ## 1.1.0 (2026-12-25)
 
 ### Features
